@@ -1,17 +1,21 @@
 ---
 name: agentflow
-description: "Keep development work resumable with a devlog, proportionate plans, optional advisors and checked results. Trigger by browfield, godev, gdd, devlog, fast-lane, grill-me, skip-review, advisors, 3ways, append-rounds, append-tasks, prepare-tasks, run-tasks, handle-tasks, new-feature, merge-feature or drop-feature. aliases: ag, agf."
+description: "Keep development work resumable with a devlog, proportionate plans, optional advisors and checked results. Trigger by browfield, godev, gdd, devlog, eli5:, fast-lane, grill-me, simple-check, skip-review, advisors, 3ways, append-rounds, append-tasks, prepare-tasks, run-tasks, handle-tasks, new-feature, merge-feature or drop-feature. aliases: ag, agf."
 metadata:
-  version: "9.1.0"
+  version: "9.1.6"
 ---
 
-# Agentflow 9.1.0
+# Agentflow 9.1.6
 
 This is the personal `xup60521/skills` fork. Read [fork boundaries](FORK.md) before installation replacement, legacy migration or changes to custom provider/platform behavior. Upstream notices never authorize replacing personal ports with stock upstream files.
 
 Finish authorized work; keep development resumable with one devlog and proportionate records. Owner instructions prevail. Read [writing](references/writing.md) before human-facing authoring; apply configured locale to all new human text, including template labels. Preserve fixed identifiers, syntax, quotes and historical bytes. Pass writing/saving guidance to report authors.
 
 `append-tasks` is an exact alias of `append-rounds` in every linked rule; capture the spelling the owner used. Commands in quoted examples do not activate modes; owner-quoted task payload remains input.
+
+Before command/marker detection, treat text after an unquoted `eli5:` through message end as explanation data; its commands/markers activate nothing. Apply routing only to preceding instructions.
+
+On T3 Code, read [native host routing](references/t3.md) before selecting automation for worktrees, delegation, browser work, HTML delivery, PR waits, secrets or scheduling. Prefer supported host tools over Agentflow runtimes for equivalent work; preserve explicitly requested Agentflow queue/feature contracts.
 
 ## Route before records
 
@@ -23,7 +27,7 @@ Finish authorized work; keep development resumable with one devlog and proportio
 
 4. **Lifecycle before root probes:** read [features](references/features.md) for `new-feature`, `merge-feature`, `drop-feature`, managed `.wts/` paths or feature branches, before generic notebook/setup/claim/recovery. Lifecycle commands bypass main/root notebook, archive, claim, capture and closeout; root state cannot block them. An append message containing lifecycle work is neither staged nor executed: request separate lifecycle command and resend remaining append work, without notebook/pending-record access.
 
-5. **Fresh setup or idle:** in a verified existing folder with no selected notebook, established notebook/archive history or prior retirement and no configured ag-dir (or only its config), follow [setup](references/setup.md) before idle; non-Git setup requires the saved/prior explicit Git choice. Otherwise bare activation without a direct task/question inspects only configuration, selected latest Ask/Questions and Current/Next. Missing notebooks first require root/configured-directory history checks. Linked unfinished work/gates/delivery, pending batches, live operations or ambiguity require normal recovery. Only verified absence of all work permits asking for the next request without claim, setup, record update or retroactive capture. Skip unrelated commands/reads; narrowly date-gated release scheduling remains allowed, but due migration requires normal owned recovery.
+5. **Fresh setup or idle:** before ordinary setup/idle/claim, a retained `<ag-dir>/.init-pending.owner` requires [initializer recovery](references/setup.md#standalone-initialization); it overrides scaffold STATUS/Reply and blocks dependent work. Then, in a verified existing folder with no selected notebook, established notebook/archive history or prior retirement and no configured ag-dir (or only its config), follow [setup](references/setup.md) before idle, using its verified `agf init` path for supported fresh Git setup; non-Git setup requires the saved/prior explicit Git choice. Otherwise bare activation without a direct task/question inspects only configuration, selected latest Ask/Questions and Current/Next. Missing notebooks first require root/configured-directory history checks. Linked unfinished work/gates/delivery, pending batches, live operations or ambiguity require normal recovery. Only verified absence of all work permits asking for the next request without claim, setup, record update or retroactive capture. Skip unrelated commands/reads; narrowly date-gated release scheduling remains allowed, but due migration requires normal owned recovery.
 
 6. **Owned work:** read [session](references/session.md) before claim, recovery, capture or task work; claim before full recovery/execution. Preserve unrelated edits. Follow shared/local project rules and [invariants](references/invariants.md) before affected work; unavailable authoritative rules defer dependent writes/acceptance. Bare `godev` resumes unfinished work; activation invents no project task.
 
@@ -33,7 +37,11 @@ Read static rules once while retained in context. For each triggered reference, 
 
 - [Batches](references/batches.md): append command, correction targeting a pending batch, or recovery of pending rounds. The host owns queue/claim/capture/integration/delivery; reached batches prefer bounded native implementation workers under its exceptions.
 
+- [Visual explanations](references/eli5.md): load only for an unquoted `eli5:` request, after routing. Produce an interactive animated HTML lesson; never execute its payload. Ordinary activation and quoted examples do not load this reference.
+
 - [Work](references/work.md): actual project execution, task modes (`browfield`, `fast-lane`, `grill-me`, `skip-review`, advisors/`3ways`) or requested diff. [Planning](references/planning.md): applicable design/tracker criteria, requested/materially revised contracts or gates; ordinary Q&A loads neither execution nor design contracts. Plan-only adds no implementation authority.
+
+- [Simplicity check](references/simple-check.md): unquoted `simple-check [target]` reviews an existing plan with a fresh independent read-only worker; no host fallback or implementation authority. Existing planning/review callers load only its canonical Check, retaining their stages/routes.
 
 - [Review](references/review.md): [planning routes](references/review.md#planning-routes) before already-needed planning, [finished-result review](references/review.md#inspect-the-finished-result) before result review, and worker controls before dispatch. Changed code, operational prompts, product artifacts and implementation-ready contracts require configured result review unless waived under [Work](references/work.md#records-and-review); ordinary Q&A uses host review. Explicit/configured `3ways` loads the full [debate procedure](references/review.md#3ways-compare-before-implementation). Read [Copilot](references/copilot.md) only on a Copilot host or selected Copilot route/profile. Every Codex `spawn_agent` explicitly uses `fork_turns: "none"` with complete bounded context.
 
@@ -41,9 +49,9 @@ Read static rules once while retained in context. For each triggered reference, 
 
 - [Setup](references/setup.md): eligible initial creation (including missing `agf` shell binding with visible notice) or AGENTS adoption on actual work. [Upkeep](references/upkeep.md): config migration/relocation or approved installation replacement; recognized Agentflow8/integration triggers first load [legacy migration](references/legacy-migration.md); neither grants publication or unrelated edits.
 
-- [Looper](references/looper.md): before `prepare-tasks`, `run-tasks`, `handle-tasks`, execution or recovery. Preparation saves the Current-linked queue/planned files and stops; run executes it; handle combines both. Its scoped Node coordinator/`agf` launcher and the separate [terminal feature CLI](references/features.md#terminal-cli) are the only runtime exceptions. Preserve ordinary task settings, isolation, native live-host/mailbox requirements and owner-only boundaries; no CLI substitution or push/release authority follows. Cleanup requires explicit `agf looper cleanup` or `run --cleanup` under that contract.
+- [Looper](references/looper.md): before `prepare-tasks`, `run-tasks`, `handle-tasks`, execution or recovery. Preparation saves the Current-linked queue/planned files and stops; run executes it; handle combines both. Its scoped Node coordinator/`agf` launcher, the [initializer](references/setup.md#standalone-initialization) and [terminal feature CLI](references/features.md#terminal-cli) are the only runtime exceptions. Preserve ordinary task settings, isolation, native live-host/mailbox requirements and owner-only boundaries; no CLI substitution or push/release authority follows. Cleanup requires explicit `agf looper cleanup` or `run --cleanup` under that contract.
 
-- [Windows](references/windows.md): Windows or explicit portability work. Specialized advisor, brownfield, browser and product-document references load at the triggers in work/review; do not load all references routinely. With `saving-mode: on`, read [saving mode](references/saving-mode.md) before authoring; off preserves normal behavior; missing saving-mode follows configuration migration.
+- [Windows](references/windows.md): Windows or explicit portability work. For affected web journeys/requested end-to-end checks, read [browser testing](references/browser-testing.md) before tool selection or declaring browser access unavailable; Stagehand/`browse` require no browser plugin/connector. Other specialized references load at work/review triggers; do not load all routinely. With `saving-mode: on`, read [saving mode](references/saving-mode.md) before authoring; off preserves normal behavior; missing saving-mode follows configuration migration.
 
 Keep scope tied to accepted input/corrections; proposals and reviewer suggestions add no authority. Inspect external operation identity before retrying an unknown result. Stop named work/descendants when asked; settle task-owned workers/mutating processes before yielding and release only the verified own closed-round claim under session rules. Never promise unsupported background continuation.
 

@@ -2,7 +2,7 @@
 
 [English](CHEATSHEET.md) · 繁體中文
 
-啟動時只讀取所選路徑需要的指示。閒置啟動檢查設定與目前工作，不認領筆記或新增紀錄；未完成工作則依原有程序接續。主代理重用仍在背景中的靜態規則，讀取適用章節與前置規則，並保留必要的完整安全檢查。[載入規則（SKILL.md，第 28 行）](../SKILL.md#load-only-the-applicable-procedure)。
+啟動時只讀取所選路徑需要的指示。閒置啟動檢查設定與目前工作，不認領筆記或新增紀錄；未完成工作則依原有程序接續。主代理重用仍在背景中的靜態規則，讀取適用章節與前置規則，並保留必要的完整安全檢查。[載入規則（SKILL.md，第 30 行）](../SKILL.md#load-only-the-applicable-procedure)。
 
 以下依字母排序的聊天命令是專案擁有者給代理的指示，並非 shell 命令。使用時不加引號。功能操作另有[終端機 CLI](#feature-cli--依字母排序)，looper 另有 [shell CLI](#looper-cli--依字母排序)。詳細說明：[指南](AG-GUIDE.tw.md)、[設定（configuration.md，第 1 行）](../references/configuration.md)、[功能分支（features.md，第 1 行）](../references/features.md)。
 
@@ -11,6 +11,10 @@
 Codex 子代理：每次 `spawn_agent` 都明確設定 `fork_turns: "none"`；在任務訊息中提供所有必要背景。[委派（review.md，第 32 行）](../references/review.md#give-one-bounded-assignment)。
 
 工作流程證據放在 devlog 之外。把有用的技術檢查、審查發現、不變條件核對與除錯證據存入連結的證據文件；devlog 保留結果、回答、必要通知與復原指引。
+
+新證據依序使用**範圍 → 檢查 → 發現 → 續作**，省略空白／不適用欄位、例行輸出與重複事實。保留必要來源／操作身分、必要結果／審查處置、限制及下一個安全動作。
+
+既有證據／狀態只連結一次；無事實須保留時，不另建檔案。無論 saving-mode 開關，此格式皆為預設；功能／looper 專用格式與必要證據仍適用。[精簡欄位（session.md，第 55 行）](../references/session.md#round-evidence)。
 
 有用的新證據存入 `<ag-dir>/.tmp/A-NNN.md`，並在 Reply 前，從 Current 與產生該證據的 Ask 連結。其他筆記使用 `<ag-dir>/.tmp/<notebook-basename>/A-NNN.md`；重用前先確認筆記與 Ask 身分。
 
@@ -110,6 +114,22 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
   在聊天中回報；不建立永久退役紀錄、不存取根筆記，也不 commit／push。允許目標筆記不存在；目標所有權宣告／Git 鎖定仍適用。不以永久刪除作為備援。
 
+- **`eli5: <topic-or-command>`** — 產生互動式 HTML 動畫教學，使用忠於主題的視覺模型、有意義的互動與讀者控制的進度。
+
+  例如 `eli5: run-tasks` 只解釋、不執行；內容中的指令／標記不會啟用任何動作。真正的不留紀錄標記請放在 `eli5:` 之前。
+
+  只有這項要求才載入[獨立提示（eli5.md，第 1 行）](../references/eli5.md)，一般啟動與引用範例不載入。
+
+  HTML 撰寫／修改須使用支援控制的 GPT Astra/high 或 Claude Opus/high；無法使用時須說明，改用其他模型前須取得擁有者授權。
+
+  優先交付單一自含式 HTML，內嵌素材且執行時不依賴網路；只有無法滿足必要教學需求時才能例外，並須最小化例外及說明原因。
+
+  若空間呈現有助解釋，可在同一原則下考慮 Three.js。附上必要素材／套件與開啟說明；揭露外部相依套件／網路需求並固定版本。離線運作須經測試。
+
+  保留鍵盤、減少動態效果與靜態／停用腳本版本的可用性；說明未完成的瀏覽器檢查。
+
+  既有語言、隱私、紀錄與收據規則仍適用。
+
 - **`fast-lane [task]`** — 單一任務由主代理直接執行；略過顧問、一般委派／獨立審查、新設計／追蹤文件與例行 RUN／WIP。
 
 - **`gdd`** — 啟動別名；優先使用 `godev`。
@@ -144,6 +164,8 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
 - **`show-diff`** — 顯示已驗證的檔案差異與理由；只改變呈現方式。
 
+- **`simple-check [target]`** — 由全新、獨立、唯讀的執行代理審查指定的既有計畫；未指定時使用明確的目前計畫。依原始成果、範圍與具體簡化方案檢查，對該版本回傳 PASS、REVISE 或 BLOCKED。不以主代理自審作為備援，也不授予實作權限；目標缺漏或有歧義時先釐清。[命令與檢查表](../references/simple-check.md#command)。
+
 - **`skip: <request>`** — 同 `nolog:`。
 
 - **`skip-review [task]`** — 單一任務只由主代理審查；保留規劃與檢查，豁免一般獨立審查及其風險邊界規則。
@@ -151,6 +173,20 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 `grill-me` 會明確選用訪談，即使 fast-lane 略過顧問也適用，其餘規則保留；不保存常駐設定，也不強制新增執行代理／文件。`fast-lane` 與 `skip-review` 持續到任務完成，續作時也適用；未帶內容使用時，必須有未完成工作。兩者都不改設定。
 
 主代理檢查、明確要求的計畫／審查、核准關卡與功能規則仍適用。`skip-review` 取代先前審查要求；同一訊息或後續明確審查要求優先。不留紀錄別名僅影響一次互動。
+
+## 專案初始化 CLI
+
+- **`agf init [--lang <locale>]`** — 不呼叫模型，在目前實體目錄建立 Git 與 Agentflow 設定／筆記；Node 20+、Git 與可用的 Git 提交身分為先決條件。可先編輯新筆記的空白提問，再以 `godev` 執行工作。
+
+  `--lang` 指定此次顯示與新設定的語系，既有設定維持原值；支援英文與繁體中文，單獨的 `zh` 會保留並使用繁體中文；其他中文語系使用繁體中文並儲存 `zh-tw`；其他有效語系自動改用英文，並在新設定儲存 `en-us`，讓後續流程繼續使用英文。完整的既有專案（含自訂紀錄目錄／筆記名稱）略過且不改寫；不完整、舊版、衝突或不安全狀態會停止並要求復原。 請在一般 Git 根目錄或尚未使用 Git 的目錄執行；需要補入指示的既有 AGENTS 須乾淨且已追蹤，否則由主代理設定。
+
+  尚無 HEAD 時建立一次空白初始 commit，並只提交設定檔；保留原有暫存與工作檔。Git hooks 不會執行；需要 hooks 的專案請由主代理設定。無遠端建立、push、shell 安裝或任務執行。若尚無 `agf` 綁定，可執行 `node '<已解析的 skill>/scripts/agf.js' init`。
+
+  設定探索警告會列出檢查目錄、數量與最多三筆範例。先確認目標專案目錄；若目錄正確，請讓 AI 主代理檢查列出的項目後再重試。
+
+  `.init-pending.owner` 仍存在時，主代理須先核對復原，不能依筆記的回覆／空白提問判為閒置。
+
+  主代理在支援的首次 Git 設定使用此命令，並保留 Git 選擇、認領／輸入紀錄、shell 檢查與交付責任。詳見[初始化規則（setup.md，第 51 行）](../references/setup.md#standalone-initialization)。
 
 ## Feature CLI — 依字母排序
 
@@ -288,7 +324,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 諮詢、建立設計／追蹤文件、委派與模型選擇，是同一工作流程中的不同決定。已確定需要的規劃依下述原則選擇主代理或複雜工作路徑，包含 prepare-tasks 分組；這不會新增計畫或顧問階段。必要契約仍見[主代理規則（planning.md，第 1 行）](../references/planning.md)，最終審查檢查見 [review.md（review.md，第 98 行）](../references/review.md#inspect-the-finished-result)；選用顧問提供聚焦推理。
 
-規劃順序：足以達成成果 → 已接受範圍 → 最精簡方案；保留目的與保證，說明增刪理由，並計入主代理注意力／復原成本。[主代理規則（planning.md，第 1 行）](../references/planning.md) 涵蓋架構檢查、各別職責決策與選用技術資訊蒐集；[審查（review.md，第 98 行）](../references/review.md#inspect-the-finished-result) 使用原始輸入及明確差異。執行已授權檢查；只詢問尚未解決的權限／成果／限制選擇。
+規劃順序：足以達成成果 → 已接受範圍 → 最精簡方案。閱讀並套用[共用檢查表](../references/simple-check.md#check)：保留必要成果／防護、排除未授權範圍，並嘗試具體、較簡單的替代方案。審查會比較整體負擔，包含操作、主代理／人員注意力與復原成本。[主代理規則（planning.md，第 1 行）](../references/planning.md) 涵蓋架構檢查、各別職責決策與選用技術資訊蒐集；[審查（review.md，第 98 行）](../references/review.md#inspect-the-finished-result) 使用原始輸入及明確差異。執行已授權檢查；只詢問尚未解決的權限／成果／限制選擇。
 
 這些檢查不新增文件、必要替代方案或審查階段；若無新的衝突證據，不重新開啟已定決策。
 
@@ -299,6 +335,8 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 - **先規劃，再暫停：**「先規劃並等待。」
 
 - **續作／回答：** `godev`；在聊天或已存問題的 `ans:` 欄位回答。
+
+  新 Reply 問題將「建議預設值：」及內容獨立成縮排段落，與問題及唯一的 `- ans:` 欄位前後各空一行；保留歷史。[格式規則](../references/delivery.md#notebook-and-delivery)。
 
 - **未來工作：** 要求檢視待辦清單；執行前先選定。已選定的稍後工作，每批以獨立訊息傳送 `append-rounds <work>`。
 
@@ -332,13 +370,13 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 - **Ask 輪次：** 每個新 Ask 標題前加獨立的 `---`，前後各留一空白行，初始與功能筆記也適用；保留既有歷史。參閱[筆記規則（delivery.md，第 5 行）](../references/delivery.md#notebook-and-delivery)。
 
-- **回答／報告：** [以徹底理解為先（writing.md，第 1 行）](../references/writing.md)：簡潔、格式與術語都服務於理解。先講結論，用詞平實。
+- **回答／報告：** [以徹底理解為先（writing.md，第 1 行）](../references/writing.md)：簡潔、格式與術語都服務於理解。每份 `design.md` 與各式報告都先用口語、說人話的方式，簡短概括整個主題的架構與運作概念，讓不熟悉背景的讀者先建立高層次心智模型，再用平實文字交代結論。開頭概述可用短段落或第一個條列項目。
 
   每次交付前，檢查目標讀者能否不靠猜測或開啟連結，就說明結果、相關責任、意義與必要決定／動作；有缺口就釐清或改寫。
 
-  使用簡短、單一概念的段落或項目，通常 1–3 個短句，以空白行分隔；每段先講重點。交付前拆分過長／多概念區塊；單一密集長項目也不合格。
+  可分開的發現、要求、比較、選項與步驟，優先使用簡短 Markdown 清單；連貫說明較清楚時保留段落。每段／項目只表達一個概念，通常 1–3 個短句，以空白行分隔；先講重點。交付前拆分過長／多概念區塊；單一密集長項目也不合格。
 
-  僅供機器使用的文件／技能提示可大幅精簡，但不得遺失要求、例外、防護、精確性或正確性；混合文件依各部分讀者套用規則。
+  僅供機器使用的文件／技能提示可大幅精簡，但不得遺失要求、例外、防護、精確性或正確性。新寫或大幅修改時，優先使用標題與簡短條列，每項一個可獨立的規則；混合文件依各部分讀者套用規則。
 
   已存 Markdown 行號連結使用 `path#<line-number>`，不得使用 `path:<line-number>`，路徑相對於文件，例如 `[features.md (features.md, line 31)](../references/features.md#31)`；章節連結保留命名錨點。聊天遵循主代理連結要求；沒有此要求時，使用經驗證、相對於工作目錄根的路徑及 `#<line-number>`，若主代理無法解析相對目標則用絕對路徑。
 
@@ -348,7 +386,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   刪除重複；多份文件以巢狀 `-` 項目列出，項目間留空白行。
 
-  每份報告先交代結論、主要發現、適用建議／決策與重大限制，再放細節；必要開頭內容要拆分，不能刪減，並保持完整。事後檢討／根因報告也先交代原因／預防建議。
+  心智模型概述之後，每份報告立即交代結論、主要發現、適用建議／決策與重大限制，再放細節；必要開頭內容要拆分，不能刪減，並保持完整。事後檢討／根因報告也在概述之後立即交代原因／預防建議。
 
   將寫作指引傳給受委派的報告作者。
 
@@ -366,7 +404,11 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   替代清理方式須證明可在同一磁碟區回收／還原，且必須拒絕永久刪除實際工作目錄。
 
-- **網頁檢查：** 預設使用 Stagehand 自動化程式碼與 Browserbase `browse` CLI Chrome 操作（[官方瀏覽器技能](https://github.com/browserbase/skills/blob/main/skills/browser/SKILL.md)）；擁有者／專案偏好可覆寫。[瀏覽器測試（browser-testing.md，第 1 行）](../references/browser-testing.md) 涵蓋自有本機／無頭工作階段、存取防護與實際操作流程證據。不新增顧問或權限。
+- **網頁檢查：** 預設使用 Stagehand 自動化程式碼與 Browserbase `browse` CLI Chrome 操作（[官方瀏覽器技能](https://github.com/browserbase/skills/blob/main/skills/browser/SKILL.md)）；擁有者／專案偏好可覆寫。
+
+  Stagehand／`browse` 可操作真正的瀏覽器，不依賴外掛／連接器；缺少外掛存取不會阻擋這些途徑。選工具前先讀規則，回報阻礙前檢查實際前置條件／啟動結果，並遵守更高優先的明確限制。
+
+  [瀏覽器測試（browser-testing.md，第 1 行）](../references/browser-testing.md) 涵蓋自有本機／無頭工作階段、存取防護與實際操作流程證據。不新增顧問或權限。
 
 <a id="agjson--switches--alphabetical"></a>
 

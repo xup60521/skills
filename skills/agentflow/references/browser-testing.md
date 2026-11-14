@@ -2,7 +2,13 @@
 
 Apply to affected web journeys or requested end-to-end checks. Owner/project tool preferences override defaults; this reference supplies execution and evidence, not a new advisor or permission.
 
+On T3 Code, apply [native browser routing](t3.md#host-capabilities-before-custom-runtimes) before the defaults below. The live host browser rules take precedence; these defaults apply outside that route.
+
 - **Tooling:** Default to Stagehand for browser automation code and Browserbase's `browse` CLI for Chrome operations unless owner/project preferences (including established tooling) select other tools. For browse, read the [official browser skill](https://github.com/browserbase/skills/blob/main/skills/browser/SKILL.md) and installed help. Adopt a current compatible release when setting up/updating; record and pin tested versions where supported, rather than silently upgrade every run. Report unavailable required tools/checks; do not silently substitute tools.
+
+- **Independent routes:** Stagehand and `browse` operate real browsers without any third-party browser plugin/connector. Always retain these CLI/code routes regardless of plugin presence, connection or failure. A plugin preference is not a CLI prohibition; if the preferred plugin is unavailable, use a permitted Stagehand/`browse` route and disclose the substitution. Plugin-specific session restrictions apply to that plugin’s surface. Honor explicit higher-priority restrictions; never bypass them.
+
+- **Availability:** Before declaring browser testing blocked, inspect the permitted Stagehand/`browse` route’s installed help, dependencies and actual startup result. Missing/disconnected plugins prove nothing about these routes. Use the available permitted route; report the concrete failing prerequisite or explicit restriction if blocked. Do not claim execution succeeded without journey evidence or install dependencies without authority.
 
 - **Owned session:** Choose a unique task-owned name and use it on every command. For browse, start `browse open <url> --local --headless --session <name>`, verify destination/content, then use `browse snapshot --session <name>` for controls. Save bulk captures to task evidence. Explicit `--local` prevents default cloud selection when a Browserbase key exists. [CLI reference](https://github.com/browserbase/stagehand/tree/main/packages/cli#browser-targets).
 

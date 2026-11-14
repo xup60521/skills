@@ -1,5 +1,39 @@
 # Changelog
 
+## 9.1.6 — 2026-11-02
+
+- Reworked `eli5:` into interactive animated HTML lessons with a faithful visual model, subject-specific art direction, meaningful learner actions and inspectable motion. HTML authoring and revisions require GPT Astra/high or Claude Opus/high; unavailable authoring routes are disclosed without silent substitution.
+
+- Prefer a single self-contained HTML file with embedded assets and no runtime network dependency. Exceptions are allowed only when essential teaching needs cannot be met that way, must be minimized and explained, and retain dependency disclosure, pinned versions and tested opening instructions.
+
+- Added optional Three.js 3D guidance when depth or spatial interaction helps explain the subject. Retained keyboard, reduced-motion, static/no-script and media fallbacks, privacy boundaries and honest browser-check limits.
+
+- Aligned English/Traditional Chinese guides, cheatsheets and public README summaries. Schema remains 13; publication does not replace existing installations or establish comparative model-quality or cross-platform validation claims.
+
+## 9.1.4 — 2026-11-02
+
+- Added `eli5: <topic-or-command>` for a downloadable, offline HTML visual lesson. Large diagrams, short labels and purposeful interaction explain the subject; commands and markers inside the lesson request never execute or activate workflow modes.
+
+- Retained plugin-independent browser checks through Stagehand and Browserbase `browse`, with prerequisite checks before reporting unavailable browser access.
+
+- Made compact selective evidence the default: retain applicable Scope, Checks, Findings and Resume fields, omit routine output and duplicate facts, and preserve required proof and recovery. No new switch or historical-record deletion.
+
+- Clarified initialization discovery warnings in English and Traditional Chinese: identify the checked directory, summarize counts, show at most three examples and explain the next action without assuming the directory is wrong.
+
+- Conservatively shortened repeated prompt guidance while retaining all 36 prompt files and existing safeguards. Aligned both guides and cheatsheets; schema remains 13. Textual review and recorded scenarios do not establish measured token savings or universal host/platform behavior.
+
+## 9.1.2 — 2026-10-31
+
+- Restored essential reminders at existing planning and review checkpoints: read the shared Check, preserve required outcomes and safeguards, reject unsupported scope and try concrete simpler replacements. Review also compares total burden. Timing, routes, gates and the separate-command boundary remain unchanged; comparative compliance improvement is unproved.
+
+- Added `simple-check [target]` for fresh independent read-only review of an existing plan, returning PASS, REVISE or BLOCKED without implementation authority or host fallback. Ordinary planning/review shares its checklist without adding stages or workers.
+
+- Added standalone `agf init` for safe fresh Git setup and repeat initialization, with preserved owner files and bounded locale fallback. Hosts retain migration, binding and release duties; native Windows behavior remains best effort where unobserved.
+
+- Required a plain-language overview at the start of every design and report, and localized new AGENTS adoption directives. Fresh host-driven setup uses the initializer’s locale fallback: other valid non-Chinese locales save `use-lang: en-us`; explicit owner target languages retain host-rendered setup.
+
+- Aligned English/Traditional Chinese guides and cheatsheets, including separate suggested-default paragraphs in new Reply questions. Schema remains 13; existing installations are not replaced by publication.
+
 ## 9.1.0 — 2026-10-28
 
 - Added terminal feature lifecycle commands through `agf new-feature`, `agf merge-feature`, `agf drop-feature` and their short aliases, with caller-shell directory switching, the optional `default-editor` setting, isolated feature records and checked merge/drop recovery. Feature merges can proceed when no project checks are configured; configured checks still apply.

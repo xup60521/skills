@@ -1,6 +1,6 @@
 # Personal Agentflow fork
 
-Based on upstream **9.1.0**, commit [`6c3537debc38e207da24ab6f25dcacbe98051541`](https://github.com/agfnow/agentflow/commit/6c3537debc38e207da24ab6f25dcacbe98051541), imported on 2026-10-29. Maintained in `xup60521/skills` for personal use. The upstream [license](LICENSE) and unchanged [release history](CHANGELOG.md) are included.
+Based on upstream **9.1.6**, commit [`0e9f1e44d58836d9a8c3288d1cd8ae2948670774`](https://github.com/agfnow/agentflow/commit/0e9f1e44d58836d9a8c3288d1cd8ae2948670774), imported on 2026-11-03. Maintained in `xup60521/skills` for personal use. The upstream [license](LICENSE) and unchanged [release history](CHANGELOG.md) are included.
 
 Install and update from this personal source:
 
@@ -40,3 +40,7 @@ Existing global shell profiles and separately installed plugins are not replaced
 ## Future upstream sync
 
 Fetch a chosen upstream revision and compare its skill against the exact base above, then review the personal patch set separately. Copy upstream root license/changelog into the self-contained skill. Preserve this file, personal install source and relevant regression cases. Run `npm test` in the skill directory. Update the base after integration, checks and review; upstream release evidence does not validate personal patches.
+
+## 9.1.6 integration
+
+Imported upstream init, simple-check, eli5 and compact evidence guidance. T3 routing now covers workspace binding, PR notifications, browser/HTML tools, secrets, schedules and remote machines. Native tools take precedence for equivalent operations; explicit Agentflow lifecycle and queue guarantees remain available. GPT visual decisions require owner specifications or an approved reference, including eli5 lessons. Personal package identity and all prior runtime ports remain.

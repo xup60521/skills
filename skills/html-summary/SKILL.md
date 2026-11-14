@@ -1,14 +1,21 @@
 ---
 name: html-summary
-description: Create a standalone HTML summary when the user requests one.
+description: Create a standalone HTML summary of source material. Use whenever the user asks for an HTML summary or a summary delivered as an HTML file.
 ---
 
 # HTML summary
 
-When running in T3 Code, delegate summary text to GPT models, in parallel when useful, and frontend design and implementation to Claude models. Prefer the newest available model in the chosen family.
+The summary should make the raw material easier to consume afterwards. Add background and concepts wherever the subject needs explaining.
 
-Treat explicitly requested HTML files as standalone deliverables rather than content embedded in the conversation.
+Deliver the HTML as a standalone file, not embedded in the conversation.
 
-Add supporting information and concepts where needed to explain the subject.
+## Delegation (T3 Code only)
 
-Use the frontend-design skill for the frontend work when available. GPT models must not make visual design decisions. If Claude delegation is unavailable and the user has not supplied a design or approved reference, ask the user for the design.
+- Summary text: GPT models, in parallel when useful.
+- Design and implementation: Claude models.
+- Use the newest available model in each family.
+- GPT models make no visual design decisions. If Claude is unavailable and the user hasn't supplied a design or approved reference, ask for one.
+
+## Design
+
+Use the frontend-design skill when available. Default to light mode; add a theme switcher if feasible.

@@ -1,6 +1,8 @@
-# Agentflow 9.1.0 — everyday guide
+# Agentflow 9.1.6 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
+
+This personal fork prefers T3 Code native workspace, delegation, PR notification, browser/HTML, secret and scheduling tools where they cover the requested operation. Explicit Agentflow queues and feature lifecycle commands retain their contracts. See [T3 routing](../references/t3.md). GPT visual design requires owner specifications or an approved reference, including `eli5:` lessons.
 
 Agentflow keeps your request, decisions and answer in your project, with enough recovery notes to resume in another session. Give the agent a goal, examples of success and anything it must preserve.
 
@@ -9,6 +11,16 @@ The stable Agentflow 9 skill is named `agentflow`. This guide explains everyday 
 ## Finish your first task
 
 Install agentflow using the [package README](https://github.com/xup60521/skills#install), then open your coding agent in the project and load the skill. Installation and project setup are separate steps.
+
+To prepare a project before opening an agent, run `agf init` in its directory, then edit the empty Ask in `.agentflow/<directory-stem>.devlog.md`. It requires Node 20+, Git and a working Git commit identity; without a shell binding, use `node '<resolved-skill>/scripts/agf.js' init`.
+
+Use `agf init --lang zh-TW` for Traditional Chinese; English is also supported. The command creates Git when absent, reuses HEAD or creates one empty bootstrap, then writes settings/records and commits only setup changes. It makes no model call, push or shell-profile change. Complete existing projects skip unchanged; partial or unsafe state stops for host reconciliation. Bare `zh` is preserved and uses Traditional Chinese; other Chinese locale variants use Traditional Chinese and save `zh-tw`; other valid locales automatically use English and save `use-lang: en-us` for subsequent work. Non-Git setup remains host-driven. See [standalone initialization](../references/setup.md#standalone-initialization).
+
+If configuration discovery stops, the warning names the checked directory, counts possible configurations and unresolved entries, and shows at most three relative paths. Check that you are inside the intended project, rather than its parent folder. If the directory is correct, ask the AI host to inspect the configuration or symbolic links before retrying; do not delete them merely to bypass the warning.
+
+Setup commits suppress Git hooks; use host setup when project policy requires them.
+
+Without Codex/Claude CLI, looper routes stay empty until configured; ordinary `godev` work remains available.
 
 Send one concrete request:
 
@@ -44,6 +56,16 @@ The host loads instructions by route and section, reusing static rules still in 
 
 You can answer in chat or in the saved question's `ans:` field. Empty answers, suggested defaults and elapsed time never count as approval.
 
+New Reply questions put `Suggested default:` in its own indented paragraph, with a blank line before and after it. The answer field stays below it; existing history is preserved.
+
+```markdown
+- **Q-178-1 — Review:** Approve this checked result?
+
+  Suggested default: yes.
+
+  - ans:
+```
+
 Missing or mismatched records are reported rather than accepted as proof. With no unfinished work, the host asks for your next request; idle activation does not schedule backlog work or add records.
 
 Notebook ownership prevents cooperating sessions from writing the same notebook together. Another session's claim requires a handoff; age or silence does not authorize taking it over.
@@ -72,6 +94,20 @@ A design explains intended behavior, preserved guarantees and acceptance. A trac
 Task states are `TODO`, `DOING`, `BLOCKED` and `DONE`. Work awaiting checks, review or delivery remains `DOING`; `DONE` needs completion evidence.
 
 Useful check and debugging evidence is linked separately, normally under `.agentflow/.tmp/`. Linked evidence is durable despite that name: do not delete it as temporary clutter. The notebook keeps answers, limits and recovery pointers instead of technical logs.
+
+New workflow evidence uses only the applicable fields, in order:
+
+- **Scope:** Which notebook/Ask and necessary source identity.
+
+- **Checks:** Meaningful results and limits.
+
+- **Findings:** Review findings, decisions or unresolved defects and their disposition.
+
+- **Resume:** Unfinished state and next safe action.
+
+Omit empty fields, routine command output and repeated facts; link existing proof or recovery state once. A round may need no separate evidence file.
+
+This is the default with saving mode on or off. Required proof and specialized feature/looper records still apply; existing history is preserved.
 
 Above 750 notebook lines, or on request, older completed rounds can move into one adjacent `<notebook-stem>.archive.md`. Unresolved work and the latest completed round remain live. An explicit notebook rename includes its archive and preserves history.
 
@@ -111,6 +147,32 @@ Authorized work still executes; `noop:` does not mean a dry run. The next unmark
 
 An off-record append request is neither queued nor executed. Resend it without the marker. See the [agent routing rules](../SKILL.md#route-before-records).
 
+## Learn with a visual explanation
+
+Send `eli5: run-tasks` to get a downloadable HTML lesson explaining that command, without executing it. You can also name a concept, architecture or process.
+
+Everything after `eli5:` is explanation data, including commands and markers; put an actual off-record instruction before `eli5:`.
+
+HTML authoring and revisions require GPT Astra/high or Claude Opus/high through supported model/effort controls. If neither is available, the host reports that limitation and needs owner authorization before substituting a model.
+
+The lesson uses a subject-specific visual model, meaningful interaction and purposeful animation. Progression stays reader-controlled and replayable; essential meaning remains available as text or static output.
+
+Prefer one self-contained HTML file with embedded scripts, styles and assets and no runtime network dependency. Depart only when essential teaching needs cannot be met that way; minimize exceptions and explain why.
+
+Libraries, media and build tools may help achieve that outcome. Consider Three.js for 3D when depth or spatial interaction helps explain the topic; the same self-containment preference applies.
+
+Delivery includes actual HTML, required local assets/package and opening instructions. External dependencies and network requirements are disclosed, with pinned dependency versions; offline operation is promised only when tested.
+
+Keyboard, reduced-motion and print/text/no-script views keep the explanation usable. Script or dependency failure leaves an honest explanation; media is optional and user-controlled.
+
+Browser checks cover desktop and narrow layouts, meaningful transitions, controls, accessibility and the delivered opening mode. Unperformed checks are disclosed.
+
+The host loads the [dedicated visual prompt (eli5.md, line 1)](../references/eli5.md) only for this request. Ordinary activation does not load it.
+
+Existing language, privacy, notebook and receipt rules remain.
+
+Sending or publishing the file needs separate authority.
+
 ## Choose a task mode or advisor
 
 Ordinary work needs no mode. The host chooses enough investigation, planning and checking for the request.
@@ -128,6 +190,12 @@ Explicit plans/reviews, configured gates and feature rules still apply; `skip-re
 Use `grill-me <topic>` for a requirements interview. The host inspects context, asks connected short rounds about the goal, assumptions and strongest relevant challenge, then follows up on your answers.
 
 At least one round lets you confirm or correct its understanding. The interview stops when material intent is clear; it authorizes discussion, and can be requested during fast-lane work.
+
+`simple-check [target]` asks a fresh independent reviewer to challenge an existing plan against your original requirements and test concrete simpler replacements. Omit the target only when the active plan is unambiguous.
+
+The result is PASS, REVISE or BLOCKED for the reviewed revision. It cannot fall back to host self-review, even with `review-order: host`; unavailable independent review stays BLOCKED.
+
+It grants no implementation authority and keeps other checks and approval gates. Ordinary planning/review reads and applies the [same checklist](../references/simple-check.md#check): preserve required outcomes and safeguards, reject unsupported scope and test concrete simpler replacements. Review compares total burden, including operation, attention and recovery. These reminders add no workers or stages.
 
 Use `browfield <task>` for an eight-step path through unfamiliar existing code, from discovery and rule tracing to baseline, specification, implementation, verification and preservation. The spelling is intentional.
 
@@ -381,11 +449,15 @@ When `next_update_date` is due, the host checks the Agentflow stable feed once a
 
 ## Know the limits and keep docs current
 
-Agentflow relies on the host following instructions. Installed files and valid paths do not prove discovery, unattended continuation or support on every host. Ordinary work needs no hooks or background runner; looper and the terminal feature CLI are bounded runtime exceptions.
+Agentflow relies on the host following instructions. Installed files and valid paths do not prove discovery, unattended continuation or support on every host. Ordinary work needs no hooks or background runner; initialization, looper and the terminal feature CLI are bounded runtime exceptions.
 
 Windows looper use needs Node.js 20+ and Git for Windows. Follow the [agent Windows rules](../references/windows.md); tests on another platform do not prove native Windows or provider/editor behavior.
 
-Browser journeys use Stagehand and Browserbase `browse` by default, subject to your tool preferences and project rules. The host checks actual behavior and access boundaries under the [agent browser-testing rules](../references/browser-testing.md).
+Browser journeys use Stagehand and Browserbase `browse` by default, subject to your tool preferences and project rules.
+
+Stagehand and `browse` control real browsers independently of browser plugins/connectors. A missing or disconnected plugin does not block these routes; the host checks their actual prerequisites and startup before reporting a blocker, while respecting explicit higher-priority restrictions.
+
+The host checks actual behavior and access boundaries under the [agent browser-testing rules](../references/browser-testing.md).
 
 Behavior changes update affected current documentation, examples and translations together. Each fact has an authoritative source; summaries are checked dependents. No documentation impact means no extra documentation record.
 
