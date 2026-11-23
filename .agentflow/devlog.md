@@ -8,11 +8,11 @@ Checkout: /home/zup/code/skills
 
 Branch: main
 
-Current: A-004 awaiting owner push decision and next request; A-003 tracker [tracker.md](artifacts/A-003-v9-1-13-sync/tracker.md) complete.
+Current: A-005 awaiting next request; A-003 and A-004 completed and pushed to `origin/main`.
 
-Proven: personal Agentflow fork synced to upstream v9.1.13 (`d6f5788`), reviewed by 3-model council (`claude-opus-5-5`, `gpt-6.2-sol`, `gemini-4-neon`), confirmed findings fixed and re-tested on Linux, and project `ag.json` migrated from v8 to `.agentflow/ag.json` (schema 14).
+Proven: personal Agentflow fork synced to upstream v9.1.13 (`d6f5788`), reviewed by 3-model council (`claude-opus-5-5`, `gpt-6.2-sol`, `gemini-4-neon`), project config migrated to `.agentflow/ag.json` (schema 14), and `main` pushed to `origin/main` (`xup60521/skills`).
 
-Next: confirm push to `origin/main` (and optional follow-up on upstream `feature-merge.js` `latest`-selector handling or `CLAUDE.md`).
+Next: awaiting next request.
 
 Archived eras: none.
 ---
@@ -222,3 +222,31 @@ Archived eras: none.
 ---
 
 # → Ask / A-004 (zup-swift-book)
+
++ push it
+  agree
+
+## [RUN-001] Event — 2026-11-23 14:31:00 +0800 (A-004)
+
+- Owner approved pushing `main` to `origin/main` (`Q-003-1`) and agreed to keep upstream `scripts/feature-merge.js` unchanged for now (`Q-003-2`).
+- Preserved untracked `CLAUDE.md`, committed the `A-004` closeout and the separate owner edit to `.agentflow/ag.json` (`inline-reply: on`), and pushed `main` to `origin/main` (`xup60521/skills`).
+
+# → Reply / A-004
+
+* _2026-11-23 14:31:00 +0800_
+
+1. "push it"
+
+   - Committed the `A-004` notebook closeout and your separate `.agentflow/ag.json` edit (`inline-reply: on`), left `CLAUDE.md` untracked, and pushed `main` to `origin/main` (`https://github.com/xup60521/skills.git`). Nothing was sent to `agfnow/agentflow`. Handled `Q-003-1` in Reply / A-004.
+
+2. "agree"
+
+   - Recorded your decision to keep upstream `scripts/feature-merge.js` unchanged for now and revisit if needed on the next upstream sync. Handled `Q-003-2` in Reply / A-004.
+
+## Questions (batched — each with a suggested default)
+
+- None.
+
+---
+
+# → Ask / A-005 (zup-swift-book)
