@@ -2,25 +2,19 @@
 
 Project: skills
 
-Notebook: .agentflow/devlog.md — root.
+Notebook: .agentflow/devlog.md — root
 
-Current commit: assessment and initialization recorded in Git history; skill source remains at 579ccaf.
+Checkout: /home/zup/code/skills
 
-Tests/scenarios: 13 focused v8 concurrency and ownership tests passed on Linux/Node v24.22.1.
+Branch: main
 
-Configuration: ag.json — schema v8; validated for codex this round.
+Current: A-004 awaiting owner push decision and next request; A-003 tracker [tracker.md](artifacts/A-003-v9-1-13-sync/tracker.md) complete.
 
-Proven: v8.4.15 upstream comparison and stream/round/RUN boundaries assessed.
+Proven: personal Agentflow fork synced to upstream v9.1.13 (`d6f5788`), reviewed by 3-model council (`claude-opus-5-5`, `gpt-6.2-sol`, `gemini-4-neon`), confirmed findings fixed and re-tested on Linux, and project `ag.json` migrated from v8 to `.agentflow/ag.json` (schema 14).
 
-Open: owner sync direction pending; no source migration applied.
-
-Next: owner chooses selective v8 backports, v9 migration, or assessment only.
-
-Artifacts: .agentflow/artifacts/A-001-upstream-review/tracker.md.
+Next: confirm push to `origin/main` (and optional follow-up on upstream `feature-merge.js` `latest`-selector handling or `CLAUDE.md`).
 
 Archived eras: none.
-
-Streams: none.
 ---
 
 # → Ask / A-001 (zup-swift-book)
@@ -158,3 +152,73 @@ Streams: none.
 - Owner approved push: origin/main d7fb89b..f16370e on xup60521/skills; nothing sent to agfnow.
 - Owner chose update + migrate for consumer projects. `bunx skills update -p -y` ran in the main checkouts of agentflow, political-talk-show, contextboard, lumifict and marketwise; all now install fork v9.1.0. Feature worktrees were left untouched by owner choice.
 - Retired verified v8 Stop/UserPromptSubmit units (Claude/Codex surfaces) and exact devlog-guard pre-commit hooks in those five projects; originals in ~/.aglite-backups/e41c74e8-fcd3-4636-a342-695ac054110a. contextboard's tracked Windows-path units were left for the other machine. Two lumifict v8 stream worktrees were repointed to their own pinned v8 skill copies. Config/STATUS conversion is left to each project's first v9 activation, where active v8 streams will block it as designed.
+
+# → Reply / A-002
+
+* _2026-11-23 13:27:00 +0800_
+
+1. "Upstream v9.1 replaces much of v8, including its hook-enforced closeout. Which sync direction do you..."
+
+   - Completed earlier in commits `c3140a8`..`af782b0` (see completed [tracker](artifacts/A-002-v9-migration/tracker.md) and `RUN-005`); this closing Reply seals the previously unclosed round before starting `A-003`.
+
+## Questions (batched — each with a suggested default)
+
+- None.
+
+---
+
+# → Ask / A-003 (zup-swift-book)
+
++ godev
+  Pull the latest version of agfnow/agentflow and compare to that in the skills folder. I want to maintain my own without merging to the original repo, but still want to keep on track
+
++ Yeah go ahead.
+  But with a twist, ask a council of opus-5.5, gpt-6.2-sol, and gemini-4-neon to review the change. Follow what agentflow skill suggests to do the work.
+
+## [RUN-001] Event — 2026-11-23 13:40:00 +0800 (A-003)
+
+- Synced `skills/agentflow/` to upstream `agfnow/agentflow` `v9.1.13` (`d6f5788aeddaf91fc5623bc5e0e6c87f809a70b1`) via 3-way merge from `v9.1.10`, preserving all personal ports in `FORK.md`, adding GPT visual-design and T3 routing guards, and updating `CHANGELOG.md`, `FORK.md`, guides/cheatsheets, `README.md`, and `scripts/fork.test.js`. See [design.md](artifacts/A-003-v9-1-13-sync/design.md) and [tracker.md](artifacts/A-003-v9-1-13-sync/tracker.md).
+- Three-model review council (`claude-opus-5-5`, `gpt-6.2-sol`, `gemini-4-neon`) reviewed the integrated diff in parallel (`PASS` / `low` from Opus 5.5; `REVISE` / `mid` from GPT-6.2 Sol and Gemini 4 Neon). Reconciled risk: `mid`. All confirmed defects were repaired and re-tested on Linux.
+- Migrated project root `ag.json` (v8) to `.agentflow/ag.json` (schema 14) with private original/planned backup at `/home/zup/.aglite-backups/eed58f8f-932e-4e13-b21d-9559efd1794c`; pre-existing untracked `CLAUDE.md` preserved untouched.
+
+# → Reply / A-003
+
+* _2026-11-23 13:40:30 +0800_
+
+1. "Pull the latest version of agfnow/agentflow and compare to that in the skills folder. I want to..."
+
+   - Pulled `agfnow/agentflow` read-only (`v9.1.13`, commit `d6f5788aeddaf91fc5623bc5e0e6c87f809a70b1`) and compared against your fork (committed `HEAD` `8551665` at `v9.1.6`, uncommitted working tree at `v9.1.10`). Identified 50 upstream-changed files (`v9.1.10..v9.1.13`), 35 personal-delta paths, 21 overlapping files (17 clean 3-way merges, 4 single-hunk conflicts), and key semantic alignments (schema 14 `save-evidence`, opt-in `latest` selectors vs OpenCode literal pairs, and GPT visual-design/T3 guards on new visual references).
+
+2. "Yeah go ahead. But with a twist, ask a council of opus-5.5, gpt-6.2-sol, and gemini-4-neon to..."
+
+   - **Integrated `v9.1.13` locally:** Applied all 50 upstream `v9.1.10..v9.1.13` changes (including `spec-out`, `go-hunt`, `ux-prototype`, `verification`, `design-sync`, `slide-guides`, schema 14, inline comment pickup, and opt-in `latest` selectors) while preserving every personal port in [FORK.md](../skills/agentflow/FORK.md#1). Updated [package.json](../skills/agentflow/package.json#1) (`@xup60521/agentflow` `9.1.13`), [CHANGELOG.md](../skills/agentflow/CHANGELOG.md#1), [FORK.md](../skills/agentflow/FORK.md#1), and [README.md](../README.md#34).
+
+   - **Council review & reconciled risk (`mid`):**
+     - **Claude Opus 5.5** (`PASS`, risk `low`): Independently rebuilt the 3-way merge from committed `HEAD` (`v9.1.6`) to `v9.1.13`, confirming byte-identity across all 17 cleanly merged files, and flagged Linux enablement for the new zh-TW `# 狀態` test, `t3.md` `latest`-selector guidance, `FORK.md` schema 13, and `fork.test.js` `select()` coverage.
+     - **GPT-6.2 Sol** (`REVISE`, risk `mid`): Flagged `spec-out-github.md` prescribing `gh` over T3 native PR tools, later imperative visual defaults in `ux-prototype.md` and `slide-guides.md` potentially overriding the GPT guard, missing `d6f5788` in `README.md`, and OpenCode doc omissions.
+     - **Gemini 4 Neon** (`REVISE`, risk `mid`): Flagged leftover upstream Windows permanent-delete messaging in `scripts/feature-common.js:385`, `FORK.md` schema 13, OpenCode omissions across `review.md` and guides/cheatsheets, and an upstream-inherited hotspot in `scripts/feature-merge.js:87-96` (passing `gpt-latest-*` literally to `codex exec` during merge-conflict resolution).
+     - **Reconciled risk:** `mid` — operational prompts and runtime scripts govern CLI dispatch, visual-design boundaries, and schema 14 validation; fixture tests pass on Linux, while native Windows, macOS Trash, and live provider CLI dispatch remain unproved.
+
+   - **Repairs & verification:** Fixed all confirmed council findings across 15 files (`feature-common.js`, `spec-out-github.md`, `ux-prototype.md`, `slide-guides.md`, `design-sync.md`, `t3.md`, `review.md`, `FORK.md`, `AG-GUIDE*.md`, `CHEATSHEET*.md`, `README.md`, `feature.test.js`, `fork.test.js`). Full suite passed on Linux (`360` tests, `349` pass, `0` fail, `11` skips); post-fix targeted rerun (`fork.test.js` + `feature.test.js`) passed `38` tests (`34` pass including the newly Linux-enabled zh-TW `# 狀態` test, `0` fail, `4` macOS-only skips).
+
+   - **Project v8 → schema 14 migration:** Backed up root `ag.json` to `/home/zup/.aglite-backups/eed58f8f-932e-4e13-b21d-9559efd1794c` and migrated it to `.agentflow/ag.json` (schema 14), preserving all literal model pins, `inline-reply: off`, `omit-asker: off`, `omit-run: off`, `omit-wip: off`, `saving-mode: off`, and `save-evidence: off`. Retired v8 keys: `allow-ag`, `allowed-worker`, `auto-reply`, `away-gates` (owner-only boundaries now govern approvals), `cli-provider`, `completion-cleanup*`, `git-timeout-ms`, `large-work-minutes`, `notebook-ownership` (mandatory claims now apply), `review-policy`, `streams` (explicit feature lifecycle commands now apply), and equal `pipeline-roles.cross-check` (collapsed into `acceptance`). Pre-existing untracked `CLAUDE.md` was left untouched; nothing was pushed to any remote.
+
+   - **Human review hotspots:** (1) [feature-common.js](../skills/agentflow/scripts/feature-common.js#385) recovery message cleanup; (2) [spec-out-github.md](../skills/agentflow/references/spec-out-github.md#17), [ux-prototype.md](../skills/agentflow/references/ux-prototype.md#13), [slide-guides.md](../skills/agentflow/references/slide-guides.md#5), [t3.md](../skills/agentflow/references/t3.md#6) fork guards; (3) upstream-inherited hotspot in [feature-merge.js](../skills/agentflow/scripts/feature-merge.js#87) where `agf merge-feature` conflict resolution passes `gpt-latest-*` literally to `codex exec` on default schema-14 template configs.
+
+## Questions (batched — each with a suggested default)
+
+1. Q-003-1: Push the two new local commits on `main` to `origin/main` (`xup60521/skills`)?
+
+   Suggested default: push after reviewing the local commits; leave `CLAUDE.md` untracked unless you want it committed separately.
+
+   - ans:
+
+2. Q-003-2: Should we keep upstream's exact `scripts/feature-merge.js` behavior or patch `feature-merge.js:87-96` to resolve `gpt-latest-*` selectors before calling `codex exec`?
+
+   Suggested default: keep upstream behavior for now (existing configs with literal pins are unaffected) and check whether upstream fixes it in the next release.
+
+   - ans:
+
+---
+
+# → Ask / A-004 (zup-swift-book)
