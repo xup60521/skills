@@ -6,7 +6,7 @@ That change has concrete consequences. An assistant can still violate the same w
 
 Treat this as a migration to a redesigned product. Agentflow 8 configuration and queues are not supported as drop-in inputs; configuration has a guarded conversion path, while old queues require separate recovery and new preparation. Start with the [guarded legacy migration rules](../references/legacy-migration.md); retain v8 for active work that cannot yet be safely handed off.
 
-This public edition compares Agentflow **8.4.15** with **Agentflow 9.1.0**, configuration schema **13**. Current source references below belong to this package.
+This public edition compares Agentflow **8.4.15** with **Agentflow 9.1.13**, configuration schema **14**. Current source references below belong to this package.
 
 Version 8 is preserved at [`agfnow/agentflow-v8`](https://github.com/agfnow/agentflow-v8); stable v9 uses [`agfnow/agentflow`](https://github.com/agfnow/agentflow). Use the matching repository’s installation instructions. Existing installations must be rebound deliberately; the repository rename alone does not migrate them.
 
@@ -36,7 +36,7 @@ This is a source-backed comparison, not proof of a migrated real project, provid
 
 **Before:** v8 exposed startup/setup, settings, hook management, notebook operations, stream operations and closeout through its helper surface.
 
-**Now:** the agentflow launcher accepts the three `agf looper` commands and the separate [terminal feature commands](../references/features.md#terminal-cli): `new-feature`/`newft`, `merge-feature`/`mergeft`, and `drop-feature`/`dropft`. `agf shell <zsh|bash|powershell>` prints the caller-directory function. Chat commands such as `godev` and `prepare-tasks` remain host instructions. [agf.js, line 1](../scripts/agf.js) [features.md, line 1](../references/features.md)
+**Now:** the agentflow launcher accepts `agf init`, the three `agf looper` commands and the separate [terminal feature commands](../references/features.md#terminal-cli): `new-feature`/`newft`, `merge-feature`/`mergeft`, and `drop-feature`/`dropft`. `agf shell <zsh|bash|powershell>` prints the caller-directory function. Chat commands such as `godev` and `prepare-tasks` remain host instructions. [agf.js, line 1](../scripts/agf.js) [features.md, line 1](../references/features.md)
 
 **Concrete impact:** a script invoking `agf start`, `agf settings`, `agf close`, `agf new` or the old `agf-looper` cannot be fixed by changing its install directory alone. A shell alias may still resolve to v8 even when the assistant loads agentflow.
 
@@ -46,7 +46,7 @@ This is a source-backed comparison, not proof of a migrated real project, provid
 
 **Before:** v8 used integer schema 8, `workspace-dir`, `target-doc`, `lang`, worker permission lists and per-profile model tiers. The old repository's local settings are owner choices, not universal defaults.
 
-**Now:** agentflow uses `<checkout>/<ag-dir>/ag.json`, schema 13, locale tags and shared model catalogs. Known agentflow predecessor schemas and proven Agentflow 8 inputs follow different migration procedures. Schema 8 and residual v8 controls trigger guarded legacy classification before normal validation; a stamp alone does not prove full-v8 provenance. [configuration.md, line 1](../references/configuration.md), [legacy-migration.md, line 1](../references/legacy-migration.md).
+**Now:** agentflow uses `<checkout>/<ag-dir>/ag.json`, schema 14, locale tags and shared model catalogs. Known agentflow predecessor schemas and proven Agentflow 8 inputs follow different migration procedures. Schema 8 and residual v8 controls trigger guarded legacy classification before normal validation; a stamp alone does not prove full-v8 provenance. [configuration.md, line 1](../references/configuration.md), [legacy-migration.md, line 1](../references/legacy-migration.md).
 
 **Concrete impact:** moving v8’s JSON and changing only its schema number can leave old settings without their intended effect. A preserved unknown key is not an implemented control. Ambiguous routing, unsupported settings and unrepresentable restrictions stop dependent changes rather than choose or reset silently.
 
@@ -82,13 +82,13 @@ This is a source-backed comparison, not proof of a migrated real project, provid
 
 **Concrete impact:** asking for a complex feature does not promise a full set of old stage reports. A team whose audit process needs a requirements or security report must explicitly request that deliverable and its acceptance conditions.
 
-**Replacement:** describe the evidence and decisions required, then select focused advisors. `browfield` offers structured existing-code discovery; it is not an automatic recreation of the full v8 pipeline.
+**Replacement:** describe the evidence and decisions required, then select focused advisors. `brownfield` offers structured existing-code discovery; it is not an automatic recreation of the full v8 pipeline.
 
 ## 7. Approval gates and automatic defaults: changed semantics
 
 **Before:** consequential work used Design Go/Result Go boundaries. `away-gates` could supply those gates after evidence; `auto-reply` and temporary `keep-going` could resolve safe routine defaults. Owner-only choices still required the owner. v8 templates differed: Codex setup used `away-gates: on`, while the general missing-key default was off, so inspect the actual old project rather than assume it paused.
 
-**Now:** `gate-design` and `gate-tracker` default off. The former pauses before implementation; the latter pauses before final delivery when a tracker exists. During feature merge, its integration-specific timing must be respected. Empty answers and suggested defaults supply no approval. [configuration.md, line 1](../references/configuration.md)
+**Now:** `gate-design` and `gate-tracker` default off. The former pauses before implementation; the latter pauses before final delivery when a task tracker exists, excluding trackers used only to store pending batches. During feature merge, its integration-specific timing must be respected. Empty answers and suggested defaults supply no approval. [configuration.md, line 1](../references/configuration.md)
 
 **Concrete impact:** old consequential-work approval expectations can disappear if the new defaults are accepted without discussion. Conversely, carrying an old safe-default automation assumption can cause an inappropriate unattended continuation.
 
@@ -136,11 +136,15 @@ This is a source-backed comparison, not proof of a migrated real project, provid
 
 **Changed:** v8's helper compacted at 750 lines or 768 KiB; current agentflow instructs the host to archive above 750 lines or on request, without the old byte-size trigger. Long lines can therefore pass the old size threshold without triggering the same documented action. [SKILL.md, line 1](../SKILL.md)
 
-**Changed:** `log-verbosity` becomes separate omission controls. Missing `omit-wip` defaults on, but the bundled setup template explicitly sets it off; migrating users should choose deliberately. Legacy conversion maps effective v8 log choices; current agentflow schema migration is a separate procedure. Inspect the mapped result rather than assume identical log semantics. [configuration.md, line 1](../references/configuration.md) [ag.json, line 1](../assets/.agentflow/ag.json)
+**Changed:** `log-verbosity` becomes separate omission controls. Both missing `omit-wip` and the bundled setup template default to on, so routine WIP entries are omitted. Recovery notes still remain in Current or the tracker. Legacy conversion maps effective v8 log choices; current agentflow schema migration is a separate procedure. Inspect the mapped result rather than assume identical log semantics. [configuration.md, line 1](../references/configuration.md) [ag.json, line 1](../assets/.agentflow/ag.json)
 
 **Removed controls:** v8's `completion-cleanup` and interval do not carry over as ordinary agentflow controls. Looper cleanup is opt-in through its explicit command or run flag, never a default/timed collector. It requires completed settled work and supported same-volume Trash, preserving durable records and branches. [looper.md, line 1](../references/looper.md)
 
-**Test policy is less prescriptive:** v8 required a failing test first for every executable behavior change and a real PTY journey for changed terminal features. Current agentflow specifically requires bug reproduction plus relevant behavior/journey checks, without those two universal v8 prescriptions. Retain test-first or PTY requirements as explicit project rules if they are essential.
+**Test-first policy restored in 9.1.9:** v8 required a failing test first for every executable behavior change. Current agentflow again starts executable behavior changes with a focused failing test, then the smallest passing change and refactoring while tests keep passing. [work.md, line 47](../references/work.md#47)
+
+Documentation, mechanical and test-only edits need relevant checks. If a meaningful pre-change test is infeasible, record the reason, alternative proof and remaining gap before implementation; claim test-driven development only with observed failure-then-pass evidence.
+
+V8 also required a real pseudo-terminal (PTY) journey for changed terminal features. That universal PTY requirement does not carry over: current agentflow requires bug reproduction and relevant behavior/journey checks. Keep a PTY requirement as an explicit project rule if essential.
 
 ## 12. Additions that prevent an oversimplified “lite means fewer capabilities” conclusion
 
@@ -150,7 +154,7 @@ This is a source-backed comparison, not proof of a migrated real project, provid
 
 - **Durable project guidance:** canonical system-invariant maintenance, shared project rules and affected product-documentation maintenance are explicit current responsibilities. Their coverage should be assessed from source rather than inferred from a file-count reduction. [product-docs.md, line 1](../references/product-docs.md)
 
-- **Task controls:** `fast-lane`, `skip-review`, `grill-me`, `saving-mode` and `append-rounds` cover different concerns. None should be treated as a blanket substitute for old `skip-ag` or `no-ag`. [SKILL.md, line 1](../SKILL.md) [configuration.md, line 1](../references/configuration.md)
+- **Task controls:** `fast-lane`, `skip-review`, `go-hunt`, `save-evidence`, `saving-mode` and `append-rounds` cover different concerns. None should be treated as a blanket substitute for old `skip-ag` or `no-ag`. [SKILL.md, line 1](../SKILL.md) [configuration.md, line 1](../references/configuration.md)
 
 - **Configuration upkeep and release checks:** known agentflow predecessor settings migrate without resetting owner choices; on-record activation may check stable Agentflow releases on a two-day schedule. Installation replacement still requires explicit approval. Agentflow 9 is the stable successor to the aglite beta; Agentflow 8.x is not an eligible upgrade. [configuration.md, line 1](../references/configuration.md)
 

@@ -1,5 +1,73 @@
 # Changelog
 
+## 9.1.13 — 2026-11-22
+
+- Pick up unresolved inline owner comments when resuming a notebook and recheck them before delivery.
+
+- Retain work files and save drafts already needed for the task, including drafts exchanged in-session, even when optional evidence storage is off.
+
+- Resolve opt-in `latest` model selectors at dispatch against the selected provider and exact effort. Keep resolved selections for retries and validate CLI resume and recovery boundaries.
+
+- Add approval-based `design-sync` for shared design assets and shared UI design checks. Add opt-in `slide-guides` for slide outlines and decks. Update both guides and cheatsheets.
+
+## 9.1.12 — 2026-11-17
+
+- Require explicit `save-evidence: on|off` in configuration schema 14; migrate only missing values to `off`, preserve valid choices and reject invalid values in host, initializer, feature and looper paths.
+
+- Share failure-driven adaptive verification across planning, implementation, ordinary/deep review, acceptance, final audit, brownfield and looper review prompts. Select checks for concrete consequential failures; scope state/formal claims to proved properties and implementation correspondence.
+
+- Require implementation reviews to trace intent and consequential decisions to accepted requirements; disclose risk and proof limits. Keep machine-facing agent instructions in English while configured locale governs user-facing writing.
+
+- Bound verification repairs by existing authority and keep acceptance claims tied to observed evidence. Update both guides and cheatsheets; align the public v8/v9 comparison with schema 14. Publication does not replace installations or establish measured model reliability, universal regression freedom or new platform/provider guarantees.
+
+## 9.1.11 — 2026-11-15
+
+- Add `spec-out` for staged specification work with a shared design template, readiness checks and bounded GitHub collaboration; replace the `grill-me` requirements interview command with `go-hunt`. Neither command grants implementation or publication authority.
+
+- Unify authorized UX prototype work around isolated synthetic data, meaningful interactions, matching reports and optional review tours; preserve fidelity decisions, human acceptance and production boundaries.
+
+- Add optional `save-evidence: on|off`, default `off`, to avoid separate routine proof records while retaining required checks, review, recovery and release operation identities. Schema remains 13.
+
+- Close settled rounds and release their claims when awaiting owner answers, preserving pending approvals and task recovery. Align the setup template with `omit-wip: on`.
+
+- Clarify standalone initialization receipts and validate evidence settings in feature and looper entry points, with regression tests and updated English/Traditional Chinese guides and cheatsheets. Publication does not replace existing installations or establish native Windows, provider-wide or measured model-quality guarantees.
+
+## 9.1.10 — 2026-11-11
+
+- Include the pending risk-routed `deep-review` command and adaptive mid/high checks, fresh-context inspection through existing review routes, and the renamed `brownfield` workflow.
+
+- Keep new owner questions and approval fields in the devlog with stable IDs, linked recovery and preserved historical fields; retain off-record, lifecycle and looper exceptions.
+
+- Make useful goal inference, reasoned recommendations and anticipation part of ordinary agentflow, scaled to the request without mandatory extra insights, templates or a new advisor.
+
+- Preserve explicit requirements and execution scope: advice, inferred intent and agreement with an idea's merits grant no new authority. Existing workflow permissions and completion of authorized normal substeps remain intact.
+
+- Align both guides and cheatsheets. Schema remains 13; publication does not replace existing installations or establish measured behavioral improvements.
+
+## 9.1.9 — 2026-11-10
+
+- Preserve original-question context in external answers: quote at least the first 50 Unicode code points directly below each answer heading, or the whole shorter question, retaining redaction, document openings and historical content.
+
+- Require a failing focused test before executable behavior changes, followed by the smallest passing change and refactoring while green. Documentation, mechanical and test-only edits use relevant checks; infeasible pre-change tests require a recorded reason, alternative proof and remaining gap.
+
+- Align bilingual guides and cheatsheets. Schema remains 13; publication does not replace existing installations or establish measured quality improvements.
+
+## 9.1.8 — 2026-11-05
+
+- Place new managed-feature round artifacts beside their feature devlog under `<ag-dir>/features/<name>/artifacts/A-NNN/`, preserving relative paths and links after integration into main. Existing records and explicit destinations retain their locations.
+
+- Reserve feature names while historical records remain; resume only the matching open feature, otherwise choose a fresh name. Retain main-session artifact routing.
+
+- Align bilingual guides and cheatsheets with feature isolation and retained-name protection. Schema remains 13; publication does not replace existing installations.
+
+## 9.1.7 — 2026-11-04
+
+- Added purpose and reading guidance near document openings, with compact linked contents and purpose-based reading paths for long or multi-audience documents. Short single-audience documents keep a clear opening and headings.
+
+- Required spaces between new CJK prose and adjacent English words or numbers, preserving quotations, code, identifiers, paths, fixed syntax and historical content.
+
+- Aligned both cheatsheets with the writing guidance. Schema remains 13; publication does not replace existing installations or establish measured readability or model-compliance improvements.
+
 ## 9.1.6 — 2026-11-02
 
 - Reworked `eli5:` into interactive animated HTML lessons with a faithful visual model, subject-specific art direction, meaningful learner actions and inspectable motion. HTML authoring and revisions require GPT Astra/high or Claude Opus/high; unavailable authoring routes are disclosed without silent substitution.

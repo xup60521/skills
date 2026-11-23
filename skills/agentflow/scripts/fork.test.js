@@ -73,6 +73,8 @@ test('OpenCode worker keeps model, arbitrary variant and complete Unicode stdin 
   await A.launch_agent({ selection, role: 'task', cwd: root, prompt: 'task', attempt, attempt_dir: path.join(root, 'task-attempt') })
   const skill = path.resolve(__dirname, '..').split(path.sep).join('/')
   assert.deepEqual(JSON.parse(fs.readFileSync(capture)).permission.external_directory, { [skill + '/**']: 'allow' })
+  await A.launch_agent({ selection: { ...selection, effort: 'default' }, role: 'acceptance', cwd: root, prompt: 'default variant', attempt, attempt_dir: path.join(root, 'default-attempt') })
+  assert.deepEqual(JSON.parse(fs.readFileSync(capture)).args, ['run', '--model', selection.model, '--format', 'json'])
 })
 
 test('OpenCode result parsing takes the final text part and rejects failed, stale, missing or malformed results', () => {
@@ -86,4 +88,28 @@ test('OpenCode result parsing takes the final text part and rejects failed, stal
   assert.throws(() => A.parse_opencode_result('only stderr noise', attempt), /missing/)
   assert.throws(() => A.parse_opencode_result(event(result) + '\n' + JSON.stringify({ type: 'error', error: { message: 'failed' } }), attempt), /failed/)
   assert.throws(() => A.parse_opencode_result(event('not JSON'), attempt), /JSON|malformed/)
+})
+
+test('OpenCode literal models bypass latest resolution and latest selectors fail closed on opencode', async t => {
+  const root = directory(t)
+  const L = require('./looper')
+  const settingsFor = pair => ({
+    file: 'ag.json',
+    digest: 'test',
+    config: {
+      'looper-routes': { acceptance: { kind: 'cli', provider: 'opencode', 'model-family': 'custom' } },
+      'pipeline-roles': { acceptance: 'basic' },
+      'model-family': { custom: { basic: pair } }
+    }
+  })
+  const selected = L.select(settingsFor('openai/gpt-latest-sol/high'), 'acceptance')
+  assert.equal(selected.model, 'openai/gpt-latest-sol')
+  assert.equal(selected.effort, 'high')
+  assert.equal(A.latest_selector.test(selected.model), false)
+  assert.deepEqual(await A.resolve_latest(selected, root), selected)
+  assert.throws(() => L.select(settingsFor('gpt-latest-sol/high'), 'acceptance'), /OpenCode model must be provider\/model/)
+  await assert.rejects(
+    () => A.resolve_latest({ kind: 'cli', provider: 'opencode', model: 'gpt-latest-sol', effort: 'high' }, root),
+    /catalog unavailable/
+  )
 })

@@ -1,6 +1,6 @@
 # Personal Agentflow fork
 
-Based on upstream **9.1.6**, commit [`0e9f1e44d58836d9a8c3288d1cd8ae2948670774`](https://github.com/agfnow/agentflow/commit/0e9f1e44d58836d9a8c3288d1cd8ae2948670774), imported on 2026-11-03. Maintained in `xup60521/skills` for personal use. The upstream [license](LICENSE) and unchanged [release history](CHANGELOG.md) are included.
+Based on upstream **9.1.13**, commit [`d6f5788aeddaf91fc5623bc5e0e6c87f809a70b1`](https://github.com/agfnow/agentflow/commit/d6f5788aeddaf91fc5623bc5e0e6c87f809a70b1), integrated on 2026-11-23 (previous base 9.1.10, `39331e372c58ff36f6fce13b29897bb65beeddc8`). Maintained in `xup60521/skills` for personal use. The upstream [license](LICENSE) and unchanged [release history](CHANGELOG.md) are included.
 
 Install and update from this personal source:
 
@@ -23,7 +23,7 @@ Upstream release checks are comparison notices only. Never replace personal port
 | PowerShell, literal argv, UTF-8/CRLF, path and descendant checks | V9 equivalents retained; editors use the same literal command resolver |
 | Linux as a tested platform | Real-terminal, merge/cleanup journey and `--open` tests run on Linux as well as macOS; zsh cases skip when zsh is absent. A descendant that `ps` lists but that has provably exited before its `/proc` read is absent, not uncertain (`scripts/looper-agent.js`) |
 
-OpenCode catalogs use strings such as `provider/model/variant`, split at the final slash. An explicit looper route is `{"kind":"cli","provider":"opencode","model-family":"my-catalog"}`. Variant `default` omits `--variant`; other safe provider variants pass literally. Unspecified tools, nested delegation and questions are denied; editing workers may edit/run commands, read-only reviewers may read/list/search, and task workers may read the installed skill directory (`external_directory`) to load SKILL.md. The final JSON text part is the attempt result; earlier narration and non-JSON transcript lines are ignored. A global OpenCode config with per-agent permissions may still apply. Tool permissions are not an OS sandbox. See [OpenCode CLI](https://opencode.ai/docs/cli/) and [permissions](https://opencode.ai/docs/permissions/). Fixture tests establish no live-provider or native Windows proof.
+OpenCode catalogs use literal strings such as `provider/model/variant`, split at the final slash; opt-in `latest` selectors apply only to Codex/Claude CLIs and fail closed on OpenCode. An explicit looper route is `{"kind":"cli","provider":"opencode","model-family":"my-catalog"}`. Variant `default` omits `--variant`; other safe provider variants pass literally. Unspecified tools, nested delegation and questions are denied; editing workers may edit/run commands, read-only reviewers may read/list/search, and task workers may read the installed skill directory (`external_directory`) to load SKILL.md. The final JSON text part is the attempt result; earlier narration and non-JSON transcript lines are ignored. A global OpenCode config with per-agent permissions may still apply. Tool permissions are not an OS sandbox. See [OpenCode CLI](https://opencode.ai/docs/cli/) and [permissions](https://opencode.ai/docs/permissions/). Fixture tests establish no live-provider or native Windows proof.
 
 Linux recovery uses `${XDG_DATA_HOME:-~/.local/share}/Trash/files` with adjacent `info/*.trashinfo`. Windows uses `~/.agentflow-recovery/files` with original-path metadata. The Windows directory is recoverable storage, **not** the desktop Recycle Bin. Unsafe paths and cross-volume moves refuse: feature creation checks the volume before any change, so a repository on a different drive or volume from the home directory cannot use feature commands. Upstream v9 permanently deleted on Windows instead. Keep data and metadata together; restore to the recorded original path only when it is free. Restored worktrees need explicit Git-registration recovery. macOS retains upstream's Trash route. Native Windows validation remains outstanding.
 
@@ -31,7 +31,7 @@ Environment links cover only the two named files, never copied/printed bytes. Gi
 
 ## Migration boundaries
 
-V9 deliberately removes ordinary v8 startup/writer/closeout helpers and Stop-hook enforcement. Old exported helper APIs are replaced by host procedures, feature commands and the group looper. No owned collection caller needs the removed APIs. Bootstrap review and notebook case/CRLF preservation remain host obligations. Schema 13 and the new feature commands/layout are intentional changes, not compatibility aliases for old queues or streams.
+V9 deliberately removes ordinary v8 startup/writer/closeout helpers and Stop-hook enforcement. Old exported helper APIs are replaced by host procedures, feature commands and the group looper. No owned collection caller needs the removed APIs. Bootstrap review and notebook case/CRLF preservation remain host obligations. Schema 14 and the new feature commands/layout are intentional changes, not compatibility aliases for old queues or streams.
 
 Finish active v8 queues/streams and reconcile native handles before [project migration](references/legacy-migration.md). Preserve history, owner settings and foreign hook entries. Check a known project-local `.opencode/plugins/agentflow.js` bridge before removing its old stop-hook dependency. This collection did not include that plugin implementation; the obsolete test referenced outside the self-contained skill. V9 captures owner messages through the host rather than reinstalling that absent bridge.
 
@@ -44,3 +44,11 @@ Fetch a chosen upstream revision and compare its skill against the exact base ab
 ## 9.1.6 integration
 
 Imported upstream init, simple-check, eli5 and compact evidence guidance. T3 routing now covers workspace binding, PR notifications, browser/HTML tools, secrets, schedules and remote machines. Native tools take precedence for equivalent operations; explicit Agentflow lifecycle and queue guarantees remain available. GPT visual decisions require owner specifications or an approved reference, including eli5 lessons. Personal package identity and all prior runtime ports remain.
+
+## 9.1.10 integration
+
+Three-way merge from 9.1.6: upstream's `deep-review` command and risk triage, the `browfield` → `brownfield` rename (`references/brownfield.md`; old trigger spelling no longer matches), feature round artifacts under `<ag-dir>/features/<name>/artifacts/`, retained-name protection, devlog-routed owner questions, original-question quoting, test-first rule and document-opening guidance. Personal ports merged without overlap; `SKILL.md` keeps the fork and T3 paragraphs, `package.json` keeps the personal name. Deep-review fresh-context workers follow the T3 delegation rules in [T3 native work](references/t3.md). `npm test` passes on Linux (macOS Trash cases skip).
+
+## 9.1.13 integration
+
+Three-way merge from 9.1.10: upstream's `spec-out` and `go-hunt` (replacing `grill-me`), `ux-prototype`, `verification`, `design-sync`, `slide-guides`, configuration schema 14 (`save-evidence: on|off`), inline owner comment pickup, retained work files/drafts with `save-evidence: off`, English machine-facing prompts, and opt-in `latest` model selectors (`gpt-latest-*`, `claude-latest-*`) for Codex/Claude CLIs. All prior personal ports remain intact; `ux-prototype.md`, `slide-guides.md` and `design-sync.md` add the personal GPT visual-design guard and T3 HTML/browser routing notes, and `scripts/fork.test.js` covers OpenCode literal-pair bypass and fail-closed `latest` rejection.

@@ -52,7 +52,7 @@ function scaffold(c) {
   const heading = zh ? ['提問', '回覆'] : ['Ask', 'Reply']
   const user = C.git(c.target, ['config', 'user.name'], { allowFailure: true }).stdout?.trim().replace(/[()\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ')
   const asker = c.settings['omit-asker'] === 'off' && user ? ` (${user})` : ''
-  const text = `# STATUS\n\n${labels.map((label, i) => `${label}: ${values[i]}\n`).join('\n')}\n---\n\n# → ${heading[0]} / A-001${asker}\n\n+ new-feature ${c.name}\n\n${zh ? '準備來源' : 'Preparation provenance'}: ${c.target}; ${c.branch}; ${zh ? '已提交的主線基準' : 'committed main baseline'} \`${c.mainTip}\`.\n\n# → ${heading[1]} / A-001\n\n* _${new Date().toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' +0000')}_\n\n1. ${zh ? '已建立功能分支與工作目錄' : 'Created feature branch and worktree'}: \`${c.branch}\`, \`${c.target}\`.\n\n2. ${zh ? '在終端機執行下列指令繼續' : 'Run the following command in your terminal to continue'}:\n\n\`\`\`text\n${continuation(c.target)}\n\`\`\`\n\n3. ${zh ? '在編輯器開啟功能筆記本（絕對路徑）' : 'Open the feature notebook in your editor (absolute path)'}: \`${c.notebook}\`.\n\n## ${zh ? '問題（批次列出；每題附建議預設值）' : 'Questions (batched — each with a suggested default)'}\n\n- ${zh ? '無。' : 'None.'}\n\n---\n\n# → ${heading[0]} / A-002${asker}\n`
+  const text = `# ${zh ? '狀態' : 'STATUS'}\n\n${labels.map((label, i) => `${label}: ${values[i]}\n`).join('\n')}\n---\n\n# → ${heading[0]} / A-001${asker}\n\n+ new-feature ${c.name}\n\n${zh ? '準備來源' : 'Preparation provenance'}: ${c.target}; ${c.branch}; ${zh ? '已提交的主線基準' : 'committed main baseline'} \`${c.mainTip}\`.\n\n# → ${heading[1]} / A-001\n\n* _${new Date().toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' +0000')}_\n\n1. ${zh ? '已建立功能分支與工作目錄' : 'Created feature branch and worktree'}: \`${c.branch}\`, \`${c.target}\`.\n\n2. ${zh ? '在終端機執行下列指令繼續' : 'Run the following command in your terminal to continue'}:\n\n\`\`\`text\n${continuation(c.target)}\n\`\`\`\n\n3. ${zh ? '在編輯器開啟功能筆記本（絕對路徑）' : 'Open the feature notebook in your editor (absolute path)'}: \`${c.notebook}\`.\n\n## ${zh ? '問題（批次列出；每題附建議預設值）' : 'Questions (batched — each with a suggested default)'}\n\n- ${zh ? '無。' : 'None.'}\n\n---\n\n# → ${heading[0]} / A-002${asker}\n`
   return text
 }
 function history(c) {
@@ -60,7 +60,7 @@ function history(c) {
   return C.git(c.main, ['ls-tree', '-r', '--name-only', c.mainTip, '--', prefix]).trim()
 }
 function assertTrackable(c) {
-  const paths = [c.relativeNotebook, `${c.agDir}/artifacts/A-001/creation.md`, `${c.agDir}/.tmp/${c.name}.devlog.md/A-001.md`]
+  const paths = [c.relativeNotebook, `${c.agDir}/features/${c.name}/artifacts/A-001/creation.md`, `${c.agDir}/.tmp/${c.name}.devlog.md/A-001.md`]
   if (c.config.absent) paths.push(`${c.agDir}/ag.json`)
   const result = C.git(c.target, ['check-ignore', '--no-index', '-z', '--stdin'], { allowFailure: true, input: paths.join('\0') + '\0' })
   C.insist(result.status === 1, result.status === 0 ? `Inherited ignore rules hide feature records: ${result.stdout.split('\0').filter(Boolean).join(', ')}; records were not written; reconcile ignore rules with the host, then repeat new-feature ${c.name}` : `Cannot verify feature record ignore rules: ${result.stderr}`)
@@ -85,7 +85,9 @@ async function create(name, options = {}) {
   let c = C.context(options.cwd || process.cwd(), name, 'new-feature')
   C.noOperation(c.main)
   if (!c.registration) {
-    C.insist(!history(c), `Historical feature records exist in committed main: ${c.relativeNotebook}; host decision required`)
+    const records = C.safePath(c.main, `${c.agDir}/features/${c.name}`)
+    C.insist(!C.exists(records) || fs.statSync(records).isDirectory() && !fs.readdirSync(records).length, `Retained feature records reserve this name: ${records}; choose a fresh name`)
+    C.insist(!history(c), `Historical feature records exist in committed main: ${c.agDir}/features/${c.name}; choose a fresh name`)
     C.insist(fs.statSync(C.safePath(c.main, c.agDir)).isDirectory(), 'Configured Agentflow directory required')
     C.localExclude(c.main, '/.wts/')
     C.git(c.main, ['worktree', 'add', '-b', c.branch, c.target, c.mainTip])

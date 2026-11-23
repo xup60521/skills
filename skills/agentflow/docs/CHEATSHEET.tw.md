@@ -2,35 +2,53 @@
 
 [English](CHEATSHEET.md) · 繁體中文
 
-啟動時只讀取所選路徑需要的指示。閒置啟動檢查設定與目前工作，不認領筆記或新增紀錄；未完成工作則依原有程序接續。主代理重用仍在背景中的靜態規則，讀取適用章節與前置規則，並保留必要的完整安全檢查。[載入規則（SKILL.md，第 30 行）](../SKILL.md#load-only-the-applicable-procedure)。
+啟動時只讀取所選路徑需要的指示。一般有留紀錄的啟動會檢查最近一次已回覆的輪次有無未回覆的附註。沒有待處理的附註或工作時，啟動不會認領筆記或新增紀錄。主代理會先認領筆記，再復原或執行工作。主代理重用仍在背景中的靜態規則，讀取適用章節與前置規則，並保留必要的完整安全檢查。[載入規則（SKILL.md，第 30 行）](../SKILL.md#load-only-the-applicable-procedure)。
+
+一般 agentflow 會把推測的目標視為不能凌駕明確要求的假設，提出建議方向，並簡短指出影響結果的後續需求。低影響的模糊處可採用並說明假設；重大決定仍需你的意見。
+
+提出建議不等於獲准實作。已交代要做的工作，正常步驟不必反覆核准。
 
 以下依字母排序的聊天命令是專案擁有者給代理的指示，並非 shell 命令。使用時不加引號。功能操作另有[終端機 CLI](#feature-cli--依字母排序)，looper 另有 [shell CLI](#looper-cli--依字母排序)。詳細說明：[指南](AG-GUIDE.tw.md)、[設定（configuration.md，第 1 行）](../references/configuration.md)、[功能分支（features.md，第 1 行）](../references/features.md)。
 
 擷取擁有者輸入：每個文字段落前加上 `+ `；相關段落可共用第一個前綴。保留程式碼內文、既有前綴與歷史；各組之間以空白行分隔，不放獨立的 `--`。[擷取規則（session.md，第 5 行）](../references/session.md#activate-and-recover)。
 
-Codex 子代理：每次 `spawn_agent` 都明確設定 `fork_turns: "none"`；在任務訊息中提供所有必要背景。[委派（review.md，第 32 行）](../references/review.md#give-one-bounded-assignment)。
+Codex 子代理：每次 `spawn_agent` 都明確設定 `fork_turns: "none"`；在任務訊息中提供所有必要背景。[委派（review.md，第 34 行）](../references/review.md#give-one-bounded-assignment)。
 
-工作流程證據放在 devlog 之外。把有用的技術檢查、審查發現、不變條件核對與除錯證據存入連結的證據文件；devlog 保留結果、回答、必要通知與復原指引。
+`save-evidence` 預設 `off`：仍執行檢查與審查。省略選用的每輪證據，一般復原也略過這些證據。不論由主代理、原生代理或外部代理執行，工作中已產生的檔案全部保留，包括 3ways 或任何審查的各版草稿，所有流程原本就需要產生的草稿與修訂稿都會逐字存檔，包括只存在工作階段中的草稿，交接或復原時可按需使用。不可將選用證據改存 devlog、tracker 或其他路徑；Current／既有 tracker 只保留必要待辦狀態、授權、阻礙、操作身分及下一步。明確檢視或指定交付物要求在其範圍內優先。既有證據／歷史維持原樣；日後開啟不補寫過去。
 
-新證據依序使用**範圍 → 檢查 → 發現 → 續作**，省略空白／不適用欄位、例行輸出與重複事實。保留必要來源／操作身分、必要結果／審查處置、限制及下一個安全動作。
+若略過的舊證據含有必要復原狀態，主代理會指明受阻連結。明確授權檢視，或先重新證明復原狀態，才能執行依賴動作。核准仍只適用於同一份已檢查結果；缺少證明須重新檢查，重大變更須重新核准。
 
-既有證據／狀態只連結一次；無事實須保留時，不另建檔案。無論 saving-mode 開關，此格式皆為預設；功能／looper 專用格式與必要證據仍適用。[精簡欄位（session.md，第 55 行）](../references/session.md#round-evidence)。
+實作審查（含事後審查）會檢查 **intent 與 decisions**：已接受的設計目標／驗收條件 → 程式／測試；重要機制 → 已接受的用途。評估取捨、失敗路徑和較簡單且足夠的做法，指出不符與缺少證明之處。
 
-有用的新證據存入 `<ag-dir>/.tmp/A-NNN.md`，並在 Reply 前，從 Current 與產生該證據的 Ask 連結。其他筆記使用 `<ag-dir>/.tmp/<notebook-basename>/A-NNN.md`；重用前先確認筆記與 Ask 身分。
+沒有設計時，依已接受的需求檢查並揭露缺少的背景。不新增階段或重新驗證產品目標。參見[審查檢查表（review.md，第 116 行）](../references/review.md#116)。
+
+審查／檢查使用[適應式驗證（verification.md，第 1 行）](../references/verification.md#1)：找出合理且重要的違規情境，再選擇有需求依據、能揭露它且成本最低的檢查。狀態模型處理事件順序的缺口；形式方法只針對明確且後果重要的保證，說明假設／範圍，並另驗證實作與模型的對應。不要求每次都跑形式驗證或變異測試。
+
+修正須保留需求／有效斷言及既有限制；沒有既定次數限制時，同一失敗修正兩次仍未成功便停止，且事先設定有限時間／資源。缺少證明不算通過。代理同意不能保證零回歸、免除人類決定／核准，或證明未量測的人類介入率低於 5%。不自動實驗，也不新增設定。
+
+新的功能設計、tracker 與其他回合文件放在 `<ag-dir>/features/<name>/artifacts/A-NNN/`；main 工作階段使用 `<ag-dir>/artifacts/A-NNN/`。合併保留相對路徑與連結；既有紀錄維持原位置。
+
+有保留紀錄的功能名稱不可重新使用；只能接續完全相符且仍開放的功能，否則另取名稱，例如 `search-v2`。
+
+啟用 `save-evidence: on` 時，新證據依序使用**範圍 → 檢查 → 發現 → 續作**，省略空白／不適用欄位、例行輸出與重複事實。保留必要來源／操作身分、必要結果／審查處置、限制及下一個安全動作。
+
+一般工作只用幾個短項目，保留無法安全重建的事實及完成／重用所需的最低檢查與審查處置。整併當前已過時筆記，省略草稿副本、工具設定過程及重複模型／控制說明。無事實須保留時不建檔。此規則獨立於 saving-mode；生命週期／looper／遷移／發佈的必要操作紀錄仍保留，不得作為停存證據的替代位置。[精簡欄位（session.md，第 57 行）](../references/session.md#round-evidence)。
+
+啟用時，有用的新證據存入 `<ag-dir>/.tmp/A-NNN.md`，並在 Reply 前，從 Current 與產生該證據的 Ask 連結。其他筆記使用 `<ag-dir>/.tmp/<notebook-basename>/A-NNN.md`；重用前先確認筆記與 Ask 身分。
 
 既有的明確儲存位置仍具權威性。建立證據前先檢查 Git 忽略規則；若位置衝突，選擇安全、未使用且未被忽略的位置，並將證據納入已授權的交付。
 
 中斷前，從 Current 直接連結續作必要證據，或透過追蹤文件的 Recovery 區段連結。說明用途與下一個安全動作；工作未完成時，STATUS Current 保留主要復原連結。
 
-續作時先讀取這些連結，確認身分與即時狀態，再進行依賴它們的工作。缺漏或不符的證據仍視為未證實；只有檔名不能作證。
+啟用時，續作先讀取這些證據連結，確認身分與即時狀態，再進行依賴它們的工作。缺漏或不符的證據仍視為未證實；只有檔名不能作證。
 
-遵循舊有 Ask 連結，但不要複製到新 Ask。新 Ask 放擁有者輸入，Current 與追蹤文件承載復原連結。
+遵循允許讀取的舊有連結，但不要複製到新 Ask；off 略過舊有獨立證據連結，必要時重新檢查。新 Ask 放擁有者輸入，Current 與追蹤文件承載復原連結。
 
 保留連結的證據與歷史。不自動刪除、不自動加入忽略規則，也不要求每輪都有檔案；每項事實只記一次。
 
 生命週期復原還須保留已授權的操作／清理範圍、避免重複重試所需的精確參照、最後已證實結果、待通過的核准關卡／路徑更新，以及下一個安全動作。多條未完成工作線共用一份追蹤文件；若豁免建立追蹤文件，則在 Current 放置標明用途的證據連結。
 
-復原與證據位置須遵循完整的[每輪證據規則（session.md，第 45 行）](../references/session.md#round-evidence)。
+復原與證據位置須遵循完整的[每輪證據規則（session.md，第 57 行）](../references/session.md#round-evidence)。
 
 Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每個 Codex／Claude Code 介面都必須以選定語言，依範本的三個編號步驟顯示建立成功：已建立的分支／工作樹、續作命令，以及使用實際設定之功能筆記路徑的編輯器開啟建議。
 
@@ -46,11 +64,11 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
 不得簡化成只有命令的區塊。其他主代理仍使用編號範本，並提供重新啟動指示。
 
-## 選用的 browfield 流程
+## 選用的 brownfield 流程
 
-當功能需要有系統地探索不熟悉的既有程式碼時，使用 `browfield <task>`，或要求八步驟的既有程式碼開發程序。主代理也可因已指出的重大探索／回歸保護需求而選用；單憑儲存庫已存在不會啟動此流程。
+當功能需要有系統地探索不熟悉的既有程式碼時，使用 `brownfield <task>`，或要求八步驟的既有程式碼開發程序。主代理也可因已指出的重大探索／回歸保護需求而選用；單憑儲存庫已存在不會啟動此流程。
 
-選用後，[內附參考文件（browfield.md，第 1 行）](../references/browfield.md) 提供探索、規則追溯、影響／風險排序、基準行為確認、規格、實作、驗證與保全程序。既有 agentflow 模式、核准關卡、紀錄與審查仍適用；顧問方法僅依需要重用。不需另裝技能，也不需依序執行八位顧問。
+選用後，[內附參考文件（brownfield.md，第 1 行）](../references/brownfield.md) 提供探索、規則追溯、影響／風險排序、基準行為確認、規格、實作、驗證與保全程序。既有 agentflow 模式、核准關卡、紀錄與審查仍適用；顧問方法僅依需要重用。不需另裝技能，也不需依序執行八位顧問。
 
 <a id="commands--alphabetical"></a>
 
@@ -64,13 +82,13 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
   Codex 可附理由裁定技術異議，並保留雙方立場。只有雙方接受相同最終內容才算共識；改版須重新確認。
 
-  缺少必要參與／有效盲寫草稿、權限／存取／預算，或須由擁有者決定時，成果仍屬暫定。不受 review-order 影響，不代表實作核准，也不能繞過關卡／必要證據。[規劃路徑（review.md，第 54 行）](../references/review.md#planning-routes)。
+  缺少必要參與／有效盲寫草稿、權限／存取／預算，或須由擁有者決定時，成果仍屬暫定。不受 review-order 影響，不代表實作核准，也不能繞過關卡／必要證據。[規劃路徑（review.md，第 56 行）](../references/review.md#planning-routes)。
 
-- **`advisors: <names>`** — 對於已指出、需要有系統調查的重大問題，主代理會在相依工作前選擇顧問；此命令可明確指定，例如 `advisors: requirements, explore`。可用角色：
+- **`advisors: <names>`** — 對於已指出、需要有系統調查的重大問題，主代理會在相依工作前選擇顧問；此命令可明確指定，例如 `advisors: requirements, explore`。參見[顧問派工單如何沿用共通參考文件](AG-GUIDE.tw.md#advisors-and-references)。可用角色：
 
   - `acceptance` — 套用標準最終審查清單；重用符合需求的必要審查。
 
-  - `codewalk` — 梳理不熟悉的程式碼。
+  - `codewalk` — 唯讀梳理不熟悉的受影響程式碼、流程、可能修改位置與檢查方式。若受影響的 UI 確有重寫共用設計，指出可重用的元件或差異並附來源。[與 product-docs 比較及範例](AG-GUIDE.tw.md#何時選-codewalk-或-product-docs)。
 
   - `explore` — 比較替代方案／風險。
 
@@ -80,9 +98,9 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
   - `learn` — 調查經驗教訓／失敗。
 
-  - `product-docs` — 處理已指出的產品文件對照、首套文件、交接或重大文件偏差缺口；僅提供建議，內附層級為 `better`，角色缺漏時依繼承規則處理。[提示文件（product-docs.md，第 1 行）](../references/advisors/product-docs.md)。
+  - `product-docs` — 處理已指出的產品文件對照、首套文件、交接或重大文件偏差缺口；僅提供建議，內附層級為 `better`，角色缺漏時依繼承規則處理。[提示文件（product-docs.md，第 1 行）](../references/advisors/product-docs.md)。 預期產出為精簡文件對照、維護責任指引或建議，附證據／限制。[選用時機與範例](AG-GUIDE.tw.md#何時選-codewalk-或-product-docs)。
 
-  - `requirements` — 釐清意圖／成功條件；需要探索或由 `grill-me` 指定時，以證據為基礎進行相互銜接的多輪訪談。
+  - `requirements` — `go-hunt` 與 `spec-out` 共用的訪談方法；以證據為基礎進行相互銜接的多輪訪談，釐清意圖／成功條件。單純諮詢不要求另建報告。
 
   - `security-scan` — 檢視信任邊界；選擇原始碼／相依套件／機密資訊檢查，記錄可重現的發現與涵蓋範圍。
 
@@ -94,7 +112,7 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
 - **`agf`** — 聊天中的 `godev` 啟用別名；終端機的 `agf` 則執行獨立 CLI。
 
-- **`append-rounds <work>`** — 以此命令開頭的訊息，排入一批稍後工作；多個任務仍算同一批。將輸入與順序保留在追蹤文件的 Pending batches，位於目前 Ask 之外；沒有追蹤文件時，放在 Current 連結的證據中。
+- **`append-rounds <work>`** — 以此命令開頭的訊息，排入一批稍後工作；多個任務仍算同一批。將排入的輸入與順序保留在 Current 連結的追蹤文件 Pending batches 區段，位於目前 Ask 之外。需要時建立目前 Ask 的追蹤文件，即使已關閉證據儲存。已存於證據檔的批次會在原處處理完畢。
 
   目前 Reply、核准關卡與交付完成後，每批各以自己的 Ask／Reply 執行；一般訊息則調整目前工作。只有命令而沒有內容時，要求重新傳送工作；引號中的範例不會執行。
 
@@ -106,7 +124,21 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
 - **`append-tasks <work>`** — `append-rounds` 的完全相同別名：所有批次規則均適用，擷取輸入時保留你輸入的拼法。它新增稍後的 Ask／Reply 批次，不會將任務加入 looper 佇列。[批次規則（batches.md，第 1 行）](../references/batches.md#append-rounds)。
 
-- **`browfield [task]`** — 在 agentflow 中，為不熟悉既有程式碼的已授權功能選用八步驟流程。未指定內容時，使用明確的目前任務，否則詢問是哪個任務；不保存常駐設定，也不自行創造工作。[程序（browfield.md，第 1 行）](../references/browfield.md)。
+- **`brownfield [task]`** — 在 agentflow 中，為不熟悉既有程式碼的已授權功能選用八步驟流程。未指定內容時，使用明確的目前任務，否則詢問是哪個任務；不保存常駐設定，也不自行創造工作。[程序（brownfield.md，第 1 行）](../references/brownfield.md)。
+
+- **`deep-review [target]`** — 對指定的變更、差異或成果進行深入驗證，即使風險低也會執行。省略目標時，採用明確的目前成果或剛完成的成果。可檢查並執行安全的探測。保留測試或修正程式仍須實作授權。
+
+  一般成果審查會評為低、中或高風險。中、高風險自動啟用深入審查。大量細節檢查通常交給具全新背景的工作代理，優先併入必要的獨立審查；回傳精簡發現／證據，由主代理核對、探測、整合並交接。
+
+  只由主代理審查的路由、`skip-review` 與 `fast-lane` 維持主代理直接檢查。
+
+  一般工作代理路由無法使用時，揭露主代理備援與背景限制；必要獨立性仍會阻擋完成。
+
+  Looper 保留其允許的全新審查代理與路由，不增加巢狀審查代理。
+
+  沿用仍適用的證據，只針對剩餘缺口做檢查。每次實作成果審查，包括事後審查，都會在答案中指出風險等級與簡短理由。答案也呈現影響判斷的阻礙／不確定性、須注意的敏感動作及實際核准要求。其他例行路徑／核准細節只存於已啟用的證據；off 不改存其他位置。既有核准規則仍適用。[程序（deep-review.md，第 1 行）](../references/deep-review.md)。
+
+- **`design-sync [範圍]`** — 以唯讀方式盤點共用設計資產，列出具體變更，逐項取得核准後才同步。若變更共用設計或其使用方式時發現明確落差，Agentflow 也可以在結案時提出同步建議。[設計同步](../references/design-sync.md)
 
 - **`devlog`** — 啟動 agentflow；開始／續作優先使用 `godev`。
 
@@ -130,17 +162,21 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
   既有語言、隱私、紀錄與收據規則仍適用。
 
-- **`fast-lane [task]`** — 單一任務由主代理直接執行；略過顧問、一般委派／獨立審查、新設計／追蹤文件與例行 RUN／WIP。
+- **`fast-lane [task]`** — 單一任務由主代理直接執行；略過顧問、一般委派／獨立審查、新設計／追蹤文件與例行 RUN／WIP。待處理批次仍依原規則儲存。
 
 - **`gdd`** — 啟動別名；優先使用 `godev`。
 
+- **`go-hunt [topic]`** — 明確要求自適應需求訪談：先檢查證據，進行相互銜接的多輪提問並提供替代方案／建議，再依回答追問，準備充分時停止。至少一輪由擁有者確認／修正推定成果、關鍵假設及最有力的相關質疑。
+
+  使用 `requirements`。功能探索在允許時建立／沿用同一份 DRAFT `design.md`，各輪[交接摘要](../references/advisors/requirements.md#interview-handoff)直接寫在其中。加入忠實的原始需求摘要、來源／已檢視版本或日期及未讀來源缺口，與釐清後需求、決策／理由、證據／假設、未決事項、成功條件及就緒程度分開。連結原始資料與 devlog 問答；此流程不另建報告。
+
+  獨立探索／禁止設計時沿用需求契約，否則建立 `probe-report.md`，不可變相建立設計。沿用既有報告；指定位置、不留紀錄、禁止寫檔及唯讀限制優先。
+
+  未指定內容時，使用明確的目前主題，否則詢問；不保存常駐模式。引號中的提及不觸發。問題寫入 devlog；不自動進入規格或實作。明確接續：`spec-out 在同一份 design.md 完成此功能規格並產出 tracker.md。只做設計。`
+
 - **`godev [request]`** — 開始／續作；初始化符合條件的新資料夾，非 Git 專案設定前先詢問是否建立 Git 儲存庫；閒置時詢問工作內容。
 
-- **`grill-me [topic]`** — 明確要求自適應需求訪談：先檢查證據，進行相互銜接的多輪提問並提供替代方案／建議，再依回答追問，準備充分時停止。至少一輪由擁有者確認／修正推定成果、關鍵假設及最有力的相關質疑。
-
-  未指定內容時，使用明確的目前主題，否則詢問主題；不保存常駐模式。引號中的提及不會觸發。既有回答路由仍適用；不授予實作權限。
-
-- **`handle-tasks <request>`** — 準備群組，可選擇依賴較早群組，再執行其佇列；結合 `prepare-tasks` 與 `run-tasks`。[契約（looper.md，第 23 行）](../references/looper.md#prepare-and-route)。
+- **`handle-tasks <request>`** — 準備群組，可選擇依賴較早群組，再執行其佇列；結合 `prepare-tasks` 與 `run-tasks`。[契約（looper.md，第 25 行）](../references/looper.md#prepare-and-route)。
 
 - **`merge-feature <name>`** — 只使用功能專屬紀錄／所有權宣告來驗證並合併；排除 main 根筆記／封存檔／所有權宣告的變更。保留工作目錄／分支；加上 `and cleanup` 才在必要核准關卡通過後將兩者退役。main 的筆記／所有權宣告不構成阻礙；Git 衝突／鎖定仍適用。
 
@@ -156,7 +192,7 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
 - **`off: <request>`** — 同 `nolog:`。
 
-- **`prepare-tasks <request>`** — 在 `<ag-dir>/artifacts/A-NNN-<name>/` 下準備由 Current 連結的 `planned/queue.json`、`planned/request.md` 與 `planned/group-NNN.md`，然後停止。run-root 為 `planned/`。
+- **`prepare-tasks <request>`** — 在 `<ag-dir>/artifacts/A-NNN-<name>/`（受管理功能使用 `<ag-dir>/features/<feature>/artifacts/A-NNN-<name>/`）下準備由 Current 連結的 `planned/queue.json`、`planned/request.md` 與 `planned/group-NNN.md`，然後停止。run-root 為 `planned/`。
 
   準備結果會儲存兩種執行方式，並在使用者可見的最後回覆中、收據之前直接顯示，即使 `inline-reply: off` 也一樣：在顯示的工作目錄中，先執行 `agf looper status <run-root>`、再執行 `agf looper run <run-root>`，或在對話輸入 `run-tasks`。提示會代入實際路徑；若 `agf` 無法呼叫，則顯示已驗證的安裝版 Node 入口指令。印出提示不會開始執行。
 
@@ -166,11 +202,23 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
 - **`simple-check [target]`** — 由全新、獨立、唯讀的執行代理審查指定的既有計畫；未指定時使用明確的目前計畫。依原始成果、範圍與具體簡化方案檢查，對該版本回傳 PASS、REVISE 或 BLOCKED。不以主代理自審作為備援，也不授予實作權限；目標缺漏或有歧義時先釐清。[命令與檢查表](../references/simple-check.md#command)。
 
-- **`skip: <request>`** — 同 `nolog:`。
-
 - **`skip-review [task]`** — 單一任務只由主代理審查；保留規劃與檢查，豁免一般獨立審查及其風險邊界規則。
 
-`grill-me` 會明確選用訪談，即使 fast-lane 略過顧問也適用，其餘規則保留；不保存常駐設定，也不強制新增執行代理／文件。`fast-lane` 與 `skip-review` 持續到任務完成，續作時也適用；未帶內容使用時，必須有未完成工作。兩者都不改設定。
+- **`skip: <request>`** — 同 `nolog:`。
+
+- **`slide-guides [需求]`** — 依內建簡報流程製作指定的大綱或投影片。[簡報指南](../references/slide-guides.md)
+
+- **`spec-out [request]`** — 明確要求使用[內建流程](../references/spec-out.md)與[範本](../references/spec-out-template.md)，在既有 design 中建立或修訂一份 Product／Tech／Art 契約。未帶內容時使用明確的目前目標，否則先釐清。
+
+  沿用同一份功能草稿與有效的 `go-hunt` 訪談／連結答案；只追問剩餘或受變更影響的缺口，沒有題數上限。調查相關 Product／Tech／Art 證據。最終交付檢查原始需求／AC／INV 覆蓋及重要規格缺口，產出／沿用一份連結的 tracker，未開始的實作維持 TODO。有重要缺口時保留 DRAFT；就緒不代表實作成功或核准。規劃中的實作測試維持未執行。
+
+  已授權的原型工作依[統一原型準則](../references/ux-prototype.md)：互動 lo-fi／hi-fi 預設用瀏覽器 HTML／CSS／JavaScript，採隔離假資料、同版報告與自行啟用的審查說明；輕量任務卡即可，有用時才加逐步導覽。不自動授予可執行原型或正式產品實作權限。
+
+  保留原始需求摘要；既有報告僅在轉入已授權設計時成為歷史輸入並附後繼連結。直接使用 spec-out 不必先建報告。階段限制、規劃／任務模式例外及關卡優先；明列無法交付的最終文件。文字／語意衝突交由人員決定。[GitHub 協作](../references/spec-out-github.md)不授予對外寫入權限。
+
+  一般規劃、`spec` 顧問、任務大小、引用範例與 `eli5:` 內容皆不會啟用。保留既有規劃模式、關卡、devlog 提問及審查規則；不授予實作權限。
+
+`go-hunt` 明確選用訪談，即使 fast-lane 略過顧問也適用，並保留交接摘要；文件建立遵循交接規則及適用的規劃／任務模式例外。不保存常駐設定，不強制另派代理。`fast-lane` 與 `skip-review` 持續到任務完成，續作也適用；未帶內容使用時須有未完成工作。兩者都不改設定。
 
 主代理檢查、明確要求的計畫／審查、核准關卡與功能規則仍適用。`skip-review` 取代先前審查要求；同一訊息或後續明確審查要求優先。不留紀錄別名僅影響一次互動。
 
@@ -280,13 +328,13 @@ CLI 任務會透過協調程序要求原有的獨立審查，由協調程序在�
 
 若舊 `agf` 函式將擷取的一般輸出當成目錄或可執行內容，請明確要求升級，檢閱 `agf shell <zsh|bash|powershell>` 產生的函式後，依 [shell 設定](../references/setup.md#agf-command-setup) 安全替換。使用獨立目的地檔案的現行函式可切換目錄，應予保留。不要刪除認領或略過檢查來續作。
 
-Shell 根目錄預設為 cwd；缺少 `queue.json` 會報錯。聊天命令 `run-tasks` 則從 Current 解析。佇列 schema 2 與 `ag.json` schema 13 相互獨立。
+Shell 根目錄預設為 cwd；缺少 `queue.json` 會報錯。聊天命令 `run-tasks` 則從 Current 解析。佇列 schema 2 與 `ag.json` schema 14 相互獨立。
 
 `request` 是相對於 run-root 的檔案路徑（通常為 `request.md`）；必要的 `request_sha256` 保全準備當時精確的 UTF-8 要求內容。準備時一併 commit 該檔案。輸入缺漏／為空／不安全／遭變更時，在取得所有權宣告前就阻擋執行／續作；status 同時回報輸入錯誤與進度。Schema 1 的內嵌要求須明確轉換，不得默默採納。
 
 面向擁有者的主代理讀取 `ag.json` 頂層的 `next_update_date`（UTC `YYYY-MM-DD`；缺漏／null 代表到期）。該日期前不發出版本查詢；到期時只檢查 [Agentflow 穩定版資訊](https://github.com/agfnow/agentflow/releases)，然後將下次檢查排在兩個日曆日後，即使查詢失敗也一樣。
 
-受委派代理／隔離的 looper 工作階段，以及不留紀錄互動，兩者皆不執行。Agentflow 9 穩定版接續先前的 aglite beta；Agentflow 8.x 絕不是兩者的升級版本。替換安裝（包括轉移至 9+）仍需核准，並保留來源的未完成工作。參閱[版本檢查（configuration.md，第 29 行）](../references/configuration.md#session-release-check)。
+受委派代理／隔離的 looper 工作階段，以及不留紀錄互動，兩者皆不執行。Agentflow 9 穩定版接續先前的 aglite beta；Agentflow 8.x 絕不是兩者的升級版本。替換安裝（包括轉移至 9+）仍需核准，並保留來源的未完成工作。參閱[版本檢查（configuration.md，第 33 行）](../references/configuration.md#session-release-check)。
 
 只有佇列 JSON 管理排程／進度；只有 `ag.json` 管理可編輯設定。
 
@@ -298,7 +346,7 @@ Shell 根目錄預設為 cwd；缺少 `queue.json` 會報錯。聊天命令 `run
 
 修復結果可由可用的已設定提供者審查，包括修復者本身的提供者，但須以全新、分開的審查／驗收嘗試執行；保留檢查與明確的更嚴格限制。
 
-協調程序持有認領時，會採納並記錄 main 相容的向前變更；保留原始 `base_commit`、需求、已啟動基底與完成工作，不必手動更新基底。過時的已檢查合併會帶入最新 main 並重新檢查；分支／歷史／不明效果或授權衝突仍須釐清。詳見[啟動契約](../references/looper.md#prepare-and-route)。
+協調程序持有認領時，會採納並記錄 main 相容的向前變更；保留原始 `base_commit`、需求、已啟動基底與完成工作，不必手動更新基底。過時的已檢查合併會帶入最新 main 並重新檢查；分支或歷史衝突、外部 Git 操作（例如 bisect 或執行中的 sequencer），以及不明效果或授權問題仍須釐清。詳見[啟動契約](../references/looper.md#prepare-and-route)。
 
 執行前先設定缺少的路徑；為 `handle-tasks`／`run-tasks` 選擇任務路徑時，優先使用 `cli`，包括在 Codex 主代理上，由協調器透過 `codex exec` 啟動的 Codex CLI 任務；保留明確的原生選擇，不得默默改用備援。
 
@@ -306,7 +354,7 @@ Shell 根目錄預設為 cwd；缺少 `queue.json` 會報錯。聊天命令 `run
 
 各群組使用獨立且固定的工作樹，依序啟動全新的一般任務工作階段，保留工作流程／審查／執行者設定。選用的 `depends_on` 列出不重複的較早群組；在其已檢查的整合完成前等待，不占名額／建立工作樹，之後從包含已檢查前置成果的最新採納目標開始。狀態列出尚未滿足的 ID；已開始的基底保持不變。
 
-原生派工需要仍在執行的主代理；CLI 工作階段支援 Codex／Claude／Copilot，不得默默替換。
+原生派工需要仍在執行的主代理；CLI 工作階段支援 Codex／Claude／Copilot／OpenCode，不得默默替換。
 
 每個 CLI 任務使用全新、短期的程序與限定背景，不繼承對話，也不續用工作階段；它在群組隔離工作樹內的下一個任務啟動前結束。
 
@@ -322,9 +370,9 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 ## 常用做法
 
-諮詢、建立設計／追蹤文件、委派與模型選擇，是同一工作流程中的不同決定。已確定需要的規劃依下述原則選擇主代理或複雜工作路徑，包含 prepare-tasks 分組；這不會新增計畫或顧問階段。必要契約仍見[主代理規則（planning.md，第 1 行）](../references/planning.md)，最終審查檢查見 [review.md（review.md，第 98 行）](../references/review.md#inspect-the-finished-result)；選用顧問提供聚焦推理。
+諮詢、建立設計／追蹤文件、委派與模型選擇，是同一工作流程中的不同決定。已確定需要的規劃依下述原則選擇主代理或複雜工作路徑，包含 prepare-tasks 分組；這不會新增計畫或顧問階段。必要契約仍見[主代理規則（planning.md，第 1 行）](../references/planning.md)，最終審查檢查見 [review.md（review.md，第 100 行）](../references/review.md#inspect-the-finished-result)；選用顧問提供聚焦推理。
 
-規劃順序：足以達成成果 → 已接受範圍 → 最精簡方案。閱讀並套用[共用檢查表](../references/simple-check.md#check)：保留必要成果／防護、排除未授權範圍，並嘗試具體、較簡單的替代方案。審查會比較整體負擔，包含操作、主代理／人員注意力與復原成本。[主代理規則（planning.md，第 1 行）](../references/planning.md) 涵蓋架構檢查、各別職責決策與選用技術資訊蒐集；[審查（review.md，第 98 行）](../references/review.md#inspect-the-finished-result) 使用原始輸入及明確差異。執行已授權檢查；只詢問尚未解決的權限／成果／限制選擇。
+規劃順序：足以達成成果 → 已接受範圍 → 最精簡方案。閱讀並套用[共用檢查表](../references/simple-check.md#check)：保留必要成果／防護、排除未授權範圍，並嘗試具體、較簡單的替代方案。審查會比較整體負擔，包含操作、主代理／人員注意力與復原成本。[主代理規則（planning.md，第 1 行）](../references/planning.md) 涵蓋架構檢查、各別職責決策與選用技術資訊蒐集；[審查（review.md，第 100 行）](../references/review.md#inspect-the-finished-result) 使用原始輸入及明確差異。執行已授權檢查；只詢問尚未解決的權限／成果／限制選擇。
 
 這些檢查不新增文件、必要替代方案或審查階段；若無新的衝突證據，不重新開啟已定決策。
 
@@ -334,9 +382,19 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 - **先規劃，再暫停：**「先規劃並等待。」
 
+- **實作 PR：** 沿用專案範本，沒有範本時用四點交代變更與原因、重要決定與假設、審查重點、驗收條件與保證及其檢查結果和待審項目。[PR 規則](../references/delivery.md#git-delivery)。
+
 - **續作／回答：** `godev`；在聊天或已存問題的 `ans:` 欄位回答。
 
-  新 Reply 問題將「建議預設值：」及內容獨立成縮排段落，與問題及唯一的 `- ans:` 欄位前後各空一行；保留歷史。[格式規則](../references/delivery.md#notebook-and-delivery)。
+  新問題直接寫入 devlog。工作繼續時，關卡／訪談／核准問題可先集中於 Reply 前唯一的「待答問題」區段；交還控制等待回答時，保存續作資訊，以 Reply 加下一個 Ask 結束該輪並釋放已收妥的認領。
+
+  `spec-out` 採跨角色協作時，在 devlog 的重要問題上標示決策人或負責角色。只有獲准通知時才使用實際的提及功能。[跨角色規則](../references/spec-out.md)。
+
+  Current 直接或透過既有 tracker 連到問題 ID、受阻關卡與接續動作。Tracker／設計／報告不新增問題或回答欄位。
+
+  收到答案後，在下一輪重新認領，讀取原欄位與後續解決紀錄，再於新輪記錄解決結果。保留歷史欄位；未回答的關卡仍阻擋相依工作。單純等待不保留認領，也不代表任務完成、核准或可越過關卡交付。[路由與例外](../references/delivery.md#questions-during-work)。
+
+  新問題將「建議預設值：」及內容獨立成縮排段落，與問題及唯一的 `- ans:` 欄位前後各空一行；保留歷史。[格式規則](../references/delivery.md#notebook-and-delivery)。
 
 - **未來工作：** 要求檢視待辦清單；執行前先選定。已選定的稍後工作，每批以獨立訊息傳送 `append-rounds <work>`。
 
@@ -350,7 +408,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   核准初始化 Git，或符合條件的既有無 commit 儲存庫首次設定，會建立一次空白初始 commit，保留暫存／未追蹤內容，即使 auto-commit 為 off 也一樣。明確禁止時略過；其他 refs、不安全 Git 狀態或提交失敗則停止。已有 HEAD 就沿用。首次交付排除原有無關內容，除非另經授權；初始提交本身不授權 push。詳見[空白初始提交](../references/setup.md#empty-bootstrap)。
 
-  建立空白登錄表仍須發出不變條件通知，且不含已接受 ID。封存檔、每輪文件與實際工作樹仍按需要建立。不留紀錄／功能規則優先；不自動初始化 Git，也不複製 rules.md。
+  `agf init` 成功時只顯示確認訊息、筆記路徑與下一步：在「提問 / A-002」下填寫請求，再到程式代理中輸入 `godev`。設定細節與空白登錄表通知留在筆記；已接受保證的變更仍須正常通知。封存檔、每輪文件與實際工作樹仍按需要建立。不留紀錄／功能規則優先；不自動初始化 Git，也不複製 rules.md。
 
 - **登錄表比較：** 任務首次讀取時，保留每份權威登錄表的實體路徑與原始精確位元組／SHA-256 基準（或不存在的狀態）；復原時沿用，並在中斷前，將必要位元組／可取回快照參照存入既有證據。
 
@@ -372,6 +430,10 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 - **回答／報告：** [以徹底理解為先（writing.md，第 1 行）](../references/writing.md)：簡潔、格式與術語都服務於理解。每份 `design.md` 與各式報告都先用口語、說人話的方式，簡短概括整個主題的架構與運作概念，讓不熟悉背景的讀者先建立高層次心智模型，再用平實文字交代結論。開頭概述可用短段落或第一個條列項目。
 
+  說明讀者會學到什麼，以及為何重要。長文件或面向多種讀者的文件，在開頭概述與適用的主要答案之後、細節之前，放精簡的連結目錄與依目的安排的閱讀路徑：從哪裡開始、哪些部分重要、哪些可以略過。解釋各主要部分如何幫助讀者；面向單一讀者群的短文件只需清楚的開頭與標題。參閱[閱讀指引（writing.md，第 11 行）](../references/writing.md#11)。
+
+  新寫的 CJK 段落中，相鄰的 CJK 字元與英文單字或數字之間留一個空格，例如 `檔內 Signoff 均不能 123 項比對`。保留引文、程式碼、精確識別字、路徑、固定語法及歷史內容。參閱 [CJK 間距（writing.md，第 17 行）](../references/writing.md#17)。
+
   每次交付前，檢查目標讀者能否不靠猜測或開啟連結，就說明結果、相關責任、意義與必要決定／動作；有缺口就釐清或改寫。
 
   可分開的發現、要求、比較、選項與步驟，優先使用簡短 Markdown 清單；連貫說明較清楚時保留段落。每段／項目只表達一個概念，通常 1–3 個短句，以空白行分隔；先講重點。交付前拆分過長／多概念區塊；單一密集長項目也不合格。
@@ -384,6 +446,8 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   Reply／子要求引文：只取第一段，最多 100 個 Unicode 碼位（含空白／標點），不得拆開組合字元（字素）；只要省略文字就加上 `...`。保留原樣反引號，不加反斜線跳脫；若截斷造成未成對反引號，就截在該反引號之前。保留憑證遮蔽與完整 Ask 輸入。
 
+  答案另存於 devlog 外的報告／檔案時，在回答標題正下方引述每個原始問題至少前 50 個 Unicode 碼位；不足 50 個則完整引述。保留原文與組合字元，省略處加 `...`、遮蔽憑證，合併回答仍逐題引述。文件必要開頭、Reply 摘錄與歷史內容維持不變。見[問題脈絡（writing.md，第 29 行）](../references/writing.md#29)。
+
   刪除重複；多份文件以巢狀 `-` 項目列出，項目間留空白行。
 
   心智模型概述之後，每份報告立即交代結論、主要發現、適用建議／決策與重大限制，再放細節；必要開頭內容要拆分，不能刪減，並保持完整。事後檢討／根因報告也在概述之後立即交代原因／預防建議。
@@ -394,15 +458,21 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   若不熟悉背景的讀者無法重述工作與後果，先改寫再提問；尊重已定決策。
 
-- **未完成交接：** 將工作／授權／復原保留在追蹤文件，沒有追蹤文件時則放 Current；從 STATUS Current 連結主要復原資訊，新 Ask 除擁有者輸入外保持空白，並遵循舊有 Ask 連結。[Git 交付（delivery.md，第 40 行）](../references/delivery.md#git-delivery) 保留所有權宣告／重試／失敗防護。
+- **未完成交接：** 將工作／授權／復原保留在追蹤文件，沒有追蹤文件時則放 Current；從 STATUS Current 連結主要復原資訊，新 Ask 除擁有者輸入外保持空白，並遵循舊有 Ask 連結。[Git 交付（delivery.md，第 50 行）](../references/delivery.md#git-delivery) 保留所有權宣告／重試／失敗防護。
 
-- **已結束輪次的所有權釋放：** 確認 Reply 加上下一個 Ask；讓任務所屬執行代理／操作收妥，並在交還控制前保存未完成授權、精確身分與下一個動作。未結輪次的暫停與功能生命週期例外仍各依其規則。釋放不代表完成或核准。繼續前重新取得所有權並重讀。
+- **已結束輪次的所有權釋放：** 確認 Reply 加上下一個 Ask；讓任務所屬執行代理／操作收妥，並在交還控制前保存未完成授權、精確身分與下一個動作。等待擁有者回答或核准時結束該輪並釋放認領；程序仍可能寫入、保存失敗或未確認結案時，才阻擋釋放。非提問的功能生命週期例外維持其規則。釋放不代表完成或核准。繼續前重新取得所有權並重讀。
 
-  參閱[所有權、身分與拒絕規則（session.md，第 31 行）](../references/session.md#notebook-ownership)及[先前交付的分離規則（delivery.md，第 40 行）](../references/delivery.md#git-delivery)。
+  參閱[所有權、身分與拒絕規則（session.md，第 31 行）](../references/session.md#notebook-ownership)及[先前交付的分離規則（delivery.md，第 50 行）](../references/delivery.md#git-delivery)。
 
 - **Windows：** [平台／執行環境指引（windows.md，第 1 行）](../references/windows.md)；原生／明確指定的 Node 進入點，以及經驗證的 npm Node shim，使用字面 argv；Copilot stdin 處理長提示，CRLF 位元組保持原樣，程序觀察不明時保留所有權宣告。不支援的自訂包裝程式須明確指定進入點。原生 Windows 執行需要自己的證據。
 
   替代清理方式須證明可在同一磁碟區回收／還原，且必須拒絕永久刪除實際工作目錄。
+
+- **測試先行開發：** 變更可執行行為時，採用測試驅動開發（test-driven development，TDD）：先執行聚焦測試，確認它因預期缺少或錯誤的行為而失敗，再做最小修改使測試通過，並在測試持續通過時重構。
+
+  文件、機械式與僅測試變更只需相關檢查。若無法合理執行變更前測試，須在實作前記錄原因、替代證據與剩餘缺口。
+
+  只有實際觀察到預期測試在變更前失敗、變更後通過，才可宣稱採用 TDD。參閱[任務檢查（work.md，第 47 行）](../references/work.md#47)。
 
 - **網頁檢查：** 預設使用 Stagehand 自動化程式碼與 Browserbase `browse` CLI Chrome 操作（[官方瀏覽器技能](https://github.com/browserbase/skills/blob/main/skills/browser/SKILL.md)）；擁有者／專案偏好可覆寫。
 
@@ -418,7 +488,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 設定可能包含私人值。主代理在本機檢查，只回報必要的非機密欄位或雜湊／狀態；不印出完整設定或 hook 檔案。
 
-有提供 `schema-version` 時，必須是 JSON 整數 `13`；未來修訂獨立於套件版本遞增。必填的 `saving-mode` 接受 `on|off`；設定／遷移只在缺少時補上 `off`，保留有效值，遇到無效值就停止。其他缺少欄位使用預設值；讀取完整的目前版本不寫入任何內容。 已安裝 skill 的[內附範本](../assets/.agentflow/ag.json)定義目標；較新的 schema 會停止，與遠端發佈版本無關。
+有提供 `schema-version` 時，必須是 JSON 整數 `14`；未來修訂獨立於套件版本遞增。必填的 `saving-mode` 與 `save-evidence` 接受 `on|off`；設定／遷移只在缺少時補上 `off`，保留有效值，遇到無效值就停止。其他缺少欄位使用預設值；讀取完整的目前版本不寫入任何內容。 已安裝 skill 的[內附範本](../assets/.agentflow/ag.json)定義目標；較新的 schema 會停止，與遠端發佈版本無關。
 
 面向擁有者的主代理讀取時，會遷移已知舊版，保留有效選擇與未知／註解鍵。未知／較新 schema，以及有歧義或有損的變更，都需要決定。
 
@@ -428,9 +498,9 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 可辨識的 Agentflow 8 設定使用獨立的[舊版遷移（legacy-migration.md，第 1 行）](../references/legacy-migration.md)；只有無損且已授權的情況自動繼續。不支援的舊核准／限制、所有權、佇列或整合決定，會暫停受影響遷移。
 
-變更安裝前，先閱讀 [Agentflow 8 與 9 比較](agv8-agv9-comparison.md)。Schema 9／10／11／12 與 `aglite-5` 遷移至 13，並補齊必填的 saving-mode；舊省略鍵保留原意。
+變更安裝前，先閱讀 [Agentflow 8 與 9 比較](agv8-agv9-comparison.md)。Schema 9／10／11／12／13 與 `aglite-5` 遷移至 14，並補齊必填的 saving-mode 與 save-evidence；舊省略鍵保留原意。
 
-舊 `skip-plan: off` 改為 `plan-mode: optional`；`on` 改為 `off`，後者允許建立需要的追蹤文件。參閱[遷移（upkeep.md，第 5 行）](../references/upkeep.md#automatic-migration)。
+舊 `skip-plan: off` 改為 `plan-mode: optional`；`on` 改為 `off`，後者允許建立需要的追蹤文件。即使 schema 版本是最新的，初始化、終端功能命令與 looper 執行仍會要求主代理處理可辨識的舊設定。參閱[遷移（upkeep.md，第 5 行）](../references/upkeep.md#automatic-migration)。
 
 - **`ag-dir`** — 安全的工作目錄相對路徑 → 設定與紀錄位置；預設 `.agentflow`。不得透過 `..`／符號連結越界。明確編輯可安全搬移設定；搬移紀錄須另有授權。
 
@@ -442,7 +512,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 - **`gate-design`** — `on`：實作前等待設計核准；`off`：不新增核准關卡。預設 `off`；在 optional／must 下要求有設計；與 `plan-mode: off` 衝突，並停止相依工作等待選擇。
 
-- **`gate-tracker`** — `on`：最終交付前等待已檢查結果獲核准；`off`：不新增核准關卡。預設 `off`；沒有追蹤文件 → 沒有此關卡。功能整合前提仍適用。
+- **`gate-tracker`** — `on`：最終交付前等待已檢查結果獲核准；`off`：不新增核准關卡。預設 `off`；此關卡適用於任務追蹤文件，僅用來儲存待處理批次的追蹤文件除外。功能整合前提仍適用。
 
 - **`inline-reply`** — `on`：在聊天顯示完整已存回答；`off`：簡短回條。預設 `off`；準備完成後的執行選項仍會在使用者可見的最後回覆中、收據之前顯示。其他回答須明確要求在聊天／終端顯示。「Show me」、輸出範例與未來輸出方式變更都不算。
 
@@ -454,9 +524,9 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 - **`omit-asker`** — `on`：新 Ask 標題省略擁有者名稱；`off`：包含名稱。預設 `on`。
 
-- **`omit-run`** — `on`：省略 RUN 里程碑；`off`：記錄里程碑。預設 `on`；證據另存。
+- **`omit-run`** — `on`：省略 RUN 里程碑；`off`：記錄里程碑。預設 `on`；證據儲存依 `save-evidence` 決定。
 
-- **`omit-wip`** — `on`：復原資訊另存；`off`：每十個活躍分鐘、脈絡重設前及未完成交接前，寫入 WIP。預設 `on`，設定範本為 `off`。
+- **`omit-wip`** — `on`：復原資訊另存；`off`：每十個活躍分鐘、脈絡重設前及未完成交接前，寫入 WIP。預設 `on`，設定範本也是 `on`。
 
 - **`plan-mode`** — `must`：實際任務編輯前先有 design.md + tracker.md；`optional`：需要時建立（預設）；`off`：不建新設計，需要時可建追蹤文件。
 
@@ -480,7 +550,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   - `host` — 目前主代理直接處理，不探測；揭露主代理撰寫與缺少的偏好角色。
 
-- **`review-order`** — 一般順序；對於已要求的獨立審查，[規劃者多樣性（review.md，第 98 行）](../references/review.md#inspect-the-finished-result) 優先選用與已知主要規劃者不同的模型家族，其次選另一個已設定且支援的模型。主代理可揭露後重新選擇一般預設；任務層級硬性限制優先，同家族／模型仍可使用，但須揭露限制。
+- **`review-order`** — 一般順序；對於已要求的獨立審查，[規劃者多樣性（review.md，第 100 行）](../references/review.md#inspect-the-finished-result) 優先選用與已知主要規劃者不同的模型家族，其次選另一個已設定且支援的模型。主代理可揭露後重新選擇一般預設；任務層級硬性限制優先，同家族／模型仍可使用，但須揭露限制。
 
   - `external` — 對應方 CLI → 全新脈絡原生代理 → 標明的主代理備援；預設。
 
@@ -488,15 +558,17 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   - `host` — 主代理直接審查；不探測執行代理。
 
-- **`saving-mode`** — `on`：載入[節省模式（saving-mode.md，第 1 行）](../references/saving-mode.md)，使用最低充分文字／紀錄、減少選用文件並重用有效證據；`off`：一般行為。必填；設定／遷移的預設值為 `off`，保留既有值。例行 100–200 詞是彈性目標；明確細節要求、理解、防護、必要紀錄／檢查／審查、核准關卡與交付物優先。不變更模型／路徑，也不追溯補回。
+- **`save-evidence`** — 必填 `on|off`，預設 `off`；設定／遷移補入缺少的 `off`、保留有效值，無效值則停止。終端命令遇到缺少屬性時須由主代理遷移。`off`：省略選用的每輪證據及其一般復原讀取。工作中已產生的檔案全部保留，所有操作與路徑原本就需要產生的草稿都會逐字留存，包括只存在工作階段中的草稿。不可將選用證據改存其他位置。`on` 只存有用的最少證據。既有檔案不動；明確檢視／指定交付物要求在其範圍內優先。檢查、審查、核准、必要待辦狀態及生命週期／looper／遷移／發佈操作紀錄仍保留。缺少證明須重新檢查，不得視為通過；日後開啟只影響後續。[儲存規則](../references/session.md#evidence-storage)。
 
-- **`use-lang`** — 語系標籤，例如 `en-us`、`zh-TW` → 每個新的人類可讀字串的語言，包括範本／骨架標籤、通知及回條的 `Updated`；預設為偵測到的作業系統語系，其次 `en-us`。英文提示／素材提供語意。
+- **`saving-mode`** — `on`：載入[節省模式（saving-mode.md，第 1 行）](../references/saving-mode.md)，使用最低充分文字／紀錄、減少選用文件並重用有效證據；`off`：一般行為。必填；設定／遷移的預設值為 `off`，保留既有值。例行 100–200 詞是彈性目標；明確細節要求、理解、防護、必要紀錄／檢查／審查、核准關卡與交付物優先。不變更模型／路徑，也不追溯補回。 [與 save-evidence 的四種組合比較](AG-GUIDE.tw.md#搭配使用-save-evidence-與-saving-mode)。
 
-  `zh-TW` 將 `STATUS` 呈現為 `狀態`、`Questions`／`None` 為 `問題`／`無`、WIP 的 `Checkpoint` 為 `進度檢查`，回條的 `Updated` 為 `已更新`；`en-us` 保持英文。
+- **`use-lang`** — 語系標籤，例如 `en-us`、`zh-TW` → 新增使用者可見文字的語言，包括範本／骨架標籤、通知及回條的 `Updated`；預設為偵測到的作業系統語系，其次 `en-us`。英文提示／素材提供語意。
+
+  `zh-TW` 將 `STATUS` 呈現為 `狀態`、`Questions`／`None` 為 `問題`／`無`、WIP 的 `Checkpoint` 為 `進度檢查`，回條的 `Updated` 為 `已更新`；`en-us` 保持英文。初始化命令可以重新開啟兩種標題的筆記本，並保留原文。
 
   STATUS 欄位標籤也依語系呈現：`Checkout` 變成 `工作目錄`，`Current` 變成 `目前工作`。英文欄位名是待翻譯範例，不是固定符記。重用語系標籤；保留機器符記、輸入／歷史及既有成品語言。
 
-  明確指定目標語言優先；只有輸入語言不會切換語系。[語系政策（configuration.md，第 5 行）](../references/configuration.md#discovery-and-validation)。
+  機器指令、儲存庫代理規範及原生／外部執行代理的提示一律使用英文，不受作業系統／設定語系影響。引用的原始輸入／來源保持不變；另外指定使用者可見交付物（含執行代理報告）的語言。混合文件依各部分的讀者套用規則。明確指定使用者可見內容的目標語言優先；只有輸入語言不會切換語系。[語系政策（configuration.md，第 5 行）](../references/configuration.md#discovery-and-validation)。
 
 規劃／審查限制與必要獨立性優先於路由。所選模型／推理強度不受支援時，需要決定。空白回答／預設值不構成核准。Git 開關不授予發布權限。
 
@@ -512,7 +584,9 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 明確的任務供應者／模型／推理強度、隱私、唯讀與獨立性要求優先。可用的獨立路徑先於主代理備援；主代理審查不能證明獨立性，在 host 順序下仍要求獨立審查時，使用全新原生脈絡。
 
-Looper 路徑與已存嘗試選擇保留其明確設定。參閱[審查選擇（review.md，第 98 行）](../references/review.md#inspect-the-finished-result)。
+Looper 路徑與已存嘗試選擇保留其明確設定。參閱[審查選擇（review.md，第 100 行）](../references/review.md#inspect-the-finished-result)。
+
+新設定使用 `gpt-latest-<family>/<effort>` 或 `claude-latest-<family>/<effort>`。例如，`gpt-latest-sol/high` 會選用查得到且支援高推理強度的最新穩定 Sol 模型。填入實際配對即可鎖定兩個值。派工時才查詢，保留設定值，無法驗證符合條件的配對就暫停派工。重試沿用已儲存的配對。獨立執行的 looper 透過 Codex 與 Claude CLI 支援選擇器。其他 looper 路徑請填入實際配對。[執行代理設定（review.md，第 11 行）](../references/review.md#worker-settings)。
 
 ## Copilot 選擇
 
