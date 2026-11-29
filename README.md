@@ -25,6 +25,7 @@ bunx skills add xup60521/skills --skill agentflow
 ## Available skills
 
 - [html-summary](skills/html-summary/SKILL.md) creates standalone HTML summaries when requested.
+- [html-guided-reader](skills/html-guided-reader/SKILL.md) turns dense texts (especially academic PDFs) into standalone HTML guided readers that preserve 100% of the original text with AI-indexed highlights, directional signposts, a clickable argument map, and anchored margin notes.
 - [agentflow](skills/agentflow/SKILL.md) manages a project notebook with resumable work, planning, and review. Its scripts, references, and guides are included.
 
 ## Sources
