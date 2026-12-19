@@ -9,10 +9,9 @@ const common = require('./feature-common')
 const { execute } = require('./looper-agent')
 const report = require('./looper-report')
 const shell = require('./feature-shell')
-const { process_alive } = require('./looper-state')
+const { process_alive, require_host_for_protected_ref } = require('./looper-state')
 const zh = ctx => /^zh(?:$|[-_](?:tw|hant)(?:[-_]|$))/i.test(ctx.settings['use-lang'] || report.resolve_locale())
 const localized = (ctx, en, tw) => zh(ctx) ? tw : en
-const fallback = ctx => report.supported_locale(ctx.settings['use-lang'] || report.resolve_locale()) ? '' : `Unsupported CLI locale (${ctx.settings['use-lang']}); using English. `
 const fail = message => { throw new Error(message) }
 const run = (cwd, command, args, options = {}) => {
   const r = spawnSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options })
@@ -87,17 +86,17 @@ const executeChecks = async (cwd, checks, options) => {
 const modelArgs = ctx => {
   const config = ctx.config.value, tier = config['pipeline-roles']?.implementation
   if (tier === undefined) return []
-  if (typeof tier !== 'string' || !tier) fail('Invalid pipeline-roles.implementation; host decision required')
+  if (typeof tier !== 'string' || !tier.trim() || tier.includes('\0') || tier.startsWith('//')) fail('Invalid pipeline-roles.implementation; host decision required')
   const pair = config['model-family']?.openai?.[tier]
-  if (typeof pair !== 'string' || pair.lastIndexOf('/') < 1) fail(`Missing model-family.openai.${tier}; host decision required`)
+  const modelKey = `model-family.openai.${tier}`
+  if (typeof pair !== 'string' || pair.lastIndexOf('/') < 1) fail(`Invalid or missing ${modelKey}; expected model/effort; host decision required`)
   const model = pair.slice(0, pair.lastIndexOf('/')), effort = pair.slice(pair.lastIndexOf('/') + 1)
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(model) || !['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'].includes(effort)) fail('Selected implementation model/effort unsupported by the Codex transport; host decision required')
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(model) || !['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'].includes(effort)) fail(`Selected ${modelKey} model/effort unsupported by the Codex transport; host decision required`)
   return ['--model', model, '-c', `model_reasoning_effort=${JSON.stringify(effort)}`]
 }
 function rootRouting(ctx) {
   const config = common.discover(ctx.main)
-  const stem = path.basename(ctx.main).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '')
-  return { agDir: config.agDir, notebook: config.settings['notebook-name'] ?? (stem ? `${stem}.devlog.md` : 'devlog.md') }
+  return { agDir: config.agDir, notebook: config.settings['notebook-name'] ?? common.defaultNotebookName(ctx.main) }
 }
 function rootRecord(state, p) {
   const { agDir, notebook } = state.routing
@@ -115,14 +114,30 @@ function pushTarget(ctx) {
   const remote = setting(`branch.${ctx.mainBranch}.remote`) || (remotes.length === 1 ? remotes[0] : '')
   const upstream = setting(`branch.${ctx.mainBranch}.merge`) || `refs/heads/${ctx.mainBranch}`
   if (!remotes.includes(remote) || !upstream.startsWith('refs/heads/')) fail('Configured push remote/upstream is ambiguous; continue with host')
-  const line = git(ctx.main, ['ls-remote', '--heads', '--', remote, upstream])
-  return { remote, upstream, tip: line ? line.split(/\s+/)[0] : null }
+  git(ctx.main, ['check-ref-format', upstream])
+  const urls = [...new Set(git(ctx.main, ['remote', 'get-url', '--push', '--all', remote]).split('\n'))]
+  const destinations = urls.map(url => {
+    const rows = remoteRefs(ctx, url, ['--heads'], [upstream])
+    const exact = rows.find(row => row.split('\t')[1] === upstream)
+    return { url, tip: exact ? exact.split('\t')[0] : null }
+  })
+  return { remote, upstream, destinations }
+}
+function remoteRefs(ctx, url, flags, patterns = []) {
+  try {
+    if (git(ctx.main, ['ls-remote', '--get-url', '--', url]) !== url) throw Error('URL rewritten')
+    return git(ctx.main, ['ls-remote', ...flags, '--', url, ...patterns]).split('\n').filter(Boolean)
+  } catch {
+    fail('Cannot verify configured push destination; continue with host')
+  }
 }
 function guardFeaturePublication(ctx, state, target) {
   if (ctx.settings['auto-push'] === 'off') return
   if (target === undefined) target = pushTarget(ctx)
-  if (!target) return
-  const advertised = [...new Set(git(ctx.main, ['ls-remote', '--refs', '--', target.remote]).split('\n').filter(Boolean).map(line => line.split(/\s+/)[0]))]
+  for (const { url } of target?.destinations || []) guardFeatureHistory(ctx, state, url)
+}
+function guardFeatureHistory(ctx, state, url) {
+  const advertised = [...new Set(remoteRefs(ctx, url, ['--refs']).map(line => line.split(/\s+/)[0]))]
   const known = []
   for (const oid of advertised) {
     if (!/^[a-f0-9]{40,64}$/.test(oid)) fail('Remote advertised an invalid object identity; host reconciliation required')
@@ -138,7 +153,10 @@ function guardFeaturePublication(ctx, state, target) {
 function preflightPush(ctx, base, advanced = false) {
   if (ctx.settings['auto-push'] === 'off') return
   const target = pushTarget(ctx)
-  if (target && (advanced ? target.tip !== base : target.tip && target.tip !== base)) fail('Remote branch differs from current main; settle unexplained outgoing/remote history with the host before merge/cleanup')
+  for (const { tip } of target?.destinations || []) {
+    if (advanced ? tip !== base : tip && tip !== base) fail('Remote branch differs from current main; settle unexplained outgoing/remote history with the host before merge/cleanup')
+    require_host_for_protected_ref(git, ctx.main, tip || base, target.upstream)
+  }
   return target
 }
 function pushDelivery(ctx, state) {
@@ -146,12 +164,24 @@ function pushDelivery(ctx, state) {
   const expected = state.delivery || state.deliveryBase || state.commit
   if (git(ctx.main, ['rev-parse', state.mainRef]) !== expected) fail('Main changed before configured push; continue with host')
   const target = pushTarget(ctx)
-  if (!target || target.tip === expected) return
-  guardFeaturePublication(ctx, state, target)
+  if (!target) return
+  const pending = target.destinations.filter(({ tip }) => tip !== expected)
+  if (!pending.length) return
   const advanced = state.rootAdvanced || state.cleanupBase && ![state.commit, state.previousDelivery].includes(state.cleanupBase)
-  if (advanced && target.tip !== state.deliveryBase) fail(`Adopted owner/root history is not published; owner/host must review and explicitly run ${invocation(['git', '-C', ctx.main, 'push', '--', target.remote, `${state.deliveryBase}:${target.upstream}`])}, then rerun ${commandFor(ctx, { cleanup: Boolean(state.cleanupAuthorized) })}. CLI did not push that history.`)
-  if (target.tip && ![state.oldHead, state.commit, state.deliveryBase, state.previousDelivery].includes(target.tip)) fail('Remote branch moved or has unexplained outgoing commits; inspect delivery with the host')
-  git(ctx.main, ['-c', 'push.followTags=false', 'push', '--', target.remote, `${state.mainRef}:${target.upstream}`])
+  for (const { tip, url } of pending) {
+    require_host_for_protected_ref(git, ctx.main, tip || state.oldHead, target.upstream)
+    guardFeatureHistory(ctx, state, url)
+    if (advanced && tip !== state.deliveryBase) fail(`Adopted owner/root history is not published; owner/host must review and explicitly run ${invocation(['git', '-C', ctx.main, 'push', '--', target.remote, `${state.deliveryBase}:${target.upstream}`])}, then rerun ${commandFor(ctx, { cleanup: Boolean(state.cleanupAuthorized) })}. CLI did not push that history.`)
+    if (tip && ![state.oldHead, state.commit, state.deliveryBase, state.previousDelivery].includes(tip)) fail('Remote branch moved or has unexplained outgoing commits; inspect delivery with the host')
+    if (tip && common.git(ctx.main, ['--no-replace-objects', 'merge-base', '--is-ancestor', tip, expected], { allowFailure: true }).status !== 0)
+      fail('Remote target is not an ancestor of the verified delivery; continue with host')
+  }
+  const tips = new Set(pending.map(({ tip }) => tip))
+  if (tips.size > 1) fail('Push destinations have different expected tips; continue with host')
+  const urls = [...new Set(git(ctx.main, ['remote', 'get-url', '--push', '--all', target.remote]).split('\n'))]
+  if (JSON.stringify(urls) !== JSON.stringify(target.destinations.map(({ url }) => url)))
+    fail('Push configuration changed after policy verification; continue with host')
+  git(ctx.main, ['--no-replace-objects', '-c', 'push.followTags=false', 'push', '--recurse-submodules=no', `--force-with-lease=${target.upstream}:${pending[0].tip || ''}`, '--', target.remote, `${expected}:${target.upstream}`])
 }
 const settled = text => {
   if (/^(?:Stream|功能): (?:merged|dropped)|^(?:Session|工作階段): retired/m.test(text)) fail('Feature is retired; only verified pending merge recovery may continue')
@@ -216,6 +246,7 @@ function snapshot(ctx, include, recordDir, claim) {
   saveState(state)
   common.assertIdentity(ctx)
   for (const p of paths) if (before[p] !== hash(checkedPath(ctx.target, p)) || indexes[p] !== git(ctx.target, ['ls-files', '--stage', '--', p])) fail(`Feature snapshot source changed: ${p}`)
+  require_host_for_protected_ref(git, ctx.target, ctx.featureTip, `refs/heads/${ctx.branch}`)
   git(ctx.target, ['update-ref', `refs/heads/${ctx.branch}`, tip, ctx.featureTip])
   state.phase = 'ref-updated'; saveState(state)
   for (const p of paths) {
@@ -295,7 +326,7 @@ async function resumeRemoved(ctx, options, stateFile) {
     const head = git(ctx.main, ['rev-parse', state.mainRef])
     if (state.phase === 'complete') {
       if (!state.finalNotebook || text !== state.finalNotebook || common.git(ctx.main, ['merge-base', '--is-ancestor', state.featureTip, head], { allowFailure: true }).status !== 0) fail('Completed feature record/ancestry changed; host reconciliation required')
-      return { destination: ctx.main, message: fallback(ctx) + localized(ctx, `Merge ${state.commit} complete. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${state.cleanupResult.message}`, `合併 ${state.commit} 已完成。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${state.cleanupResult.message}`) }
+      return { destination: ctx.main, message: localized(ctx, `Merge ${state.commit} complete. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${state.cleanupResult.message}`, `合併 ${state.commit} 已完成。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${state.cleanupResult.message}`) }
     }
     if (ctx.settings['gate-design'] === 'on' || ctx.settings['gate-tracker'] === 'on') fail('Configured gate requires host continuation')
     if (![state.commit, state.deliveryBase, state.delivery].filter(Boolean).includes(head)) fail('Main ref changed after cleanup; continue with host')
@@ -307,6 +338,7 @@ async function resumeRemoved(ctx, options, stateFile) {
         const tree = git(ctx.main, ['write-tree'], { env })
         state.delivery = git(ctx.main, ['commit-tree', tree, '-p', head], { input: `Retire feature/${ctx.name} after verified cleanup\n` })
         claim.verify(); save(stateFile, state)
+        require_host_for_protected_ref(git, ctx.main, head, state.mainRef)
         git(ctx.main, ['update-ref', state.mainRef, state.delivery, head])
         const e = entries(ctx.main, tree).get(ctx.relativeNotebook)
         git(ctx.main, ['update-index', '--add', '--cacheinfo', `${e[0]},${e[2]},${ctx.relativeNotebook}`])
@@ -318,11 +350,12 @@ async function resumeRemoved(ctx, options, stateFile) {
     }
     state.finalNotebook = common.readOptional(notebook)
     state.phase = 'complete'; claim.verify(); save(stateFile, state)
-    return { destination: ctx.main, message: fallback(ctx) + localized(ctx, `Merge ${state.commit} complete. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${state.cleanupResult.message}`, `合併 ${state.commit} 已完成。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${state.cleanupResult.message}`) }
+    return { destination: ctx.main, message: localized(ctx, `Merge ${state.commit} complete. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${state.cleanupResult.message}`, `合併 ${state.commit} 已完成。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${state.cleanupResult.message}`) }
   } finally { claim.release() }
 }
 async function merge(name, options = {}) {
   const ctx = common.context(options.cwd || process.cwd(), name, 'merge')
+  require_host_for_protected_ref(git, ctx.main, ctx.mainTip, `refs/heads/${ctx.mainBranch}`)
   if (!exists(ctx.target)) return resumeRemoved(ctx, options, path.join(ctx.main, ctx.agDir, 'features', ctx.name, 'merge-state.json'))
   const recordDir = common.safePath(ctx.target, `${ctx.agDir}/features/${ctx.name}`)
   const stateFile = path.join(recordDir, 'merge-state.json')
@@ -373,8 +406,7 @@ async function merge(name, options = {}) {
       if (!Array.isArray(include) || include.some(p => typeof p !== 'string')) fail('--include requires literal checkout-relative paths')
       for (const p of include) checkedPath(ctx.target, p)
       const mainConfig = common.discover(ctx.main)
-      const defaultStem = path.basename(ctx.main).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '')
-      const defaultName = defaultStem ? `${defaultStem}.devlog.md` : 'devlog.md'
+      const defaultName = common.defaultNotebookName(ctx.main)
       const rootName = mainConfig.settings['notebook-name'] ?? defaultName
       const featureRootName = ctx.settings['notebook-name'] ?? defaultName
       for (const value of [rootName, featureRootName]) if (typeof value !== 'string' || !value || /[\\/\x00-\x1f]/.test(value) || ['.', '..'].includes(value) || value.endsWith('.owner')) fail('Invalid notebook routing; host decision required')
@@ -495,6 +527,7 @@ async function merge(name, options = {}) {
       const head = git(ctx.main, ['rev-parse', state.mainRef])
       if (![state.oldHead, state.commit].includes(head)) fail('Main ref changed; saved merge retained for host reconciliation')
       if (git(ctx.main, ['symbolic-ref', 'HEAD']) !== state.mainRef) fail('Main symbolic branch changed')
+      if (head === state.oldHead) require_host_for_protected_ref(git, ctx.main, head, state.mainRef)
       rejectGitlinks(ctx, state.oldHead, state.commit)
       const desired = entries(ctx.main, state.commit), original = entries(ctx.main, state.oldHead)
       state.applyStarted = true; saveState(state)
@@ -667,6 +700,7 @@ async function merge(name, options = {}) {
       state.delivery = git(ctx.main, ['commit-tree', tree, '-p', head], { input: `Retire feature/${ctx.name}\n` })
       saveState(state)
       integratedClaim.verify()
+      require_host_for_protected_ref(git, ctx.main, head, state.mainRef)
       git(ctx.main, ['update-ref', state.mainRef, state.delivery, head])
       const e = entries(ctx.main, tree).get(ctx.relativeNotebook)
       git(ctx.main, ['update-index', '--add', '--cacheinfo', `${e[0]},${e[2]},${ctx.relativeNotebook}`])
@@ -682,8 +716,8 @@ async function merge(name, options = {}) {
     state.phase = 'complete'; saveState(state)
     integratedClaim.release(); integratedClaim = null
     if (!sourceRetired) claim.release()
-    if (options.cleanup) { const result = cleanupResult || state.cleanupResult; return { ...result, message: fallback(ctx) + localized(ctx, `Merged as ${state.commit}. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${result.message}`, `已合併為 ${state.commit}。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${result.message}`) } }
-    return { destination: ctx.main, message: fallback(ctx) + localized(ctx, `Merged feature/${ctx.name} as ${state.commit}. ${checkSummary(ctx, state.checks)}; hooks bypassed. Retained checkout and branch; no pending cleanup.`, `已將 feature/${ctx.name} 合併為 ${state.commit}。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。保留工作目錄與分支；無待完成清理。`) + (state.discarded?.length ? localized(ctx, ' Discarded excluded feature paths/blobs: ', ' 已排除的功能路徑與物件：') + JSON.stringify(state.discarded) : '') }
+    if (options.cleanup) { const result = cleanupResult || state.cleanupResult; return { ...result, message: localized(ctx, `Merged as ${state.commit}. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${result.message}`, `已合併為 ${state.commit}。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${result.message}`) } }
+    return { destination: ctx.main, message: localized(ctx, `Merged feature/${ctx.name} as ${state.commit}. ${checkSummary(ctx, state.checks)}; hooks bypassed. Retained checkout and branch; no pending cleanup.`, `已將 feature/${ctx.name} 合併為 ${state.commit}。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。保留工作目錄與分支；無待完成清理。`) + (state.discarded?.length ? localized(ctx, ' Discarded excluded feature paths/blobs: ', ' 已排除的功能路徑與物件：') + JSON.stringify(state.discarded) : '') }
   } catch (error) {
     if (error.unsettled) retainClaims = true
     error.message += state ? `\nRecoverable merge state: ${sourceRetired ? mainStateFile : stateFile}${state.cleanupAuthorized ? `; integrated recovery copy: ${mainStateFile}` : ''}; workspace: ${state.workspace}. Continue with the host; do not reset or remerge.` : ''

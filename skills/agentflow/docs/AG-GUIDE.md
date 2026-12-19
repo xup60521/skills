@@ -1,8 +1,8 @@
-# Agentflow 9.1.13 — everyday guide
+# Agentflow 9.2.5 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
-This personal fork prefers T3 Code native workspace, delegation, PR notification, browser/HTML, secret and scheduling tools where they cover the requested operation. Explicit Agentflow queues and feature lifecycle commands retain their contracts. See [T3 routing](../references/t3.md). GPT visual design requires owner specifications or an approved reference, including `eli5:` lessons, `ux-prototype` work and `slide-guides`.
+This personal fork prefers T3 Code native workspace, delegation, PR notification, browser/HTML, secret and scheduling tools where they cover the requested operation. Explicit Agentflow queues and feature lifecycle commands retain their contracts. See [T3 routing](../references/t3.md). GPT visual design requires owner specifications or an approved reference, including `eli5:` lessons, `ux-prototype` work, `full-explore` pages and upstream's Astra-first visual production route.
 
 Agentflow keeps your request, decisions and answer in your project, with enough recovery notes to resume in another session. Give the agent a goal, examples of success and anything it must preserve.
 
@@ -13,6 +13,8 @@ The agent checks the project before suggesting a direction. It can make and expl
 Start with the first task below. After that, jump to the section that fits your next job:
 
 - [Resume work](#resume-unfinished-work) or [find a saved answer](#find-your-answer-and-records).
+
+- [Walk through a repository](#walk-through-a-repository) when taking over an unfamiliar project.
 
 - [Clarify an idea](#choose-a-task-mode-or-advisor), then [request a specification](#request-a-full-specification). You can skip these for a straightforward fix.
 
@@ -60,7 +62,7 @@ Git is optional. In a folder without Git, the host asks before setup writes whet
 
 If you approve Git initialization, or eligible first setup finds an existing repository with no commits, the host creates one empty first commit. Explicit `new-feature` preparation can do the same when main has no commits.
 
-This bootstrap works even with `auto-commit: off`, unless commits are explicitly forbidden. It preserves staged and untracked files; first delivery includes only verified task/setup changes, leaving unrelated pre-existing contents out unless you authorize their inclusion.
+This bootstrap works even with `auto-commit: off`, unless commits are explicitly forbidden. It preserves staged and untracked files. The first ordinary task afterward follows the regular auto-commit rules.
 
 Existing HEAD is reused. Other refs or an unsafe Git state stop bootstrap; a failed commit preserves the partial state and stops setup or feature preparation. A commit prohibition permits setup without the bootstrap, but feature worktrees still need a commit. Bootstrap alone grants no push or publication authority.
 
@@ -90,6 +92,14 @@ Open the same project and send `godev`. The host reads the active request, saved
 
 The host loads the procedures needed for the job and reuses rules already in context. Starting an idle session does not load every planning or execution procedure. See [loading rules](../SKILL.md#load-only-the-applicable-procedure).
 
+On a long job, you can read the Reply for each phase as soon as its result passes the required checks, review and approvals.
+
+The host opens the next Ask and keeps working if you already authorized the next phase.
+
+For example, a verified data import can have its own Reply while a separately managed project service processes the next file.
+
+The handoff shows when the host last saw progress, where to check live status and recovery, and [what it will check next](../references/delivery.md#long-running-work).
+
 Questions for you go in the devlog, including interviews and approval requests. While the host keeps working, they may appear in **Open questions** before Reply.
 
 When it needs your answer to continue, the host saves where it stopped, adds Reply and the next Ask, then releases its claim once its workers and operations have settled. **Current** points to the question, directly or through the tracker. Ending a round does not mean the task is complete or approved.
@@ -100,7 +110,7 @@ You can answer in chat or in the devlog question's single `ans:` field. Empty an
 
 When you answer, the host claims the next round, reads the original question and any later resolutions, and continues from the saved stopping point. Old question fields stay where they were.
 
-Waiting for you alone does not keep the notebook claimed. A process that might still write, or recovery notes that could not be saved, prevents release; the host reports that blocker. Another session's claim still needs an explicit handoff.
+Waiting for you alone does not keep the notebook claimed. A task-owned process that might still write, or recovery notes that could not be saved, prevents release; the host reports that blocker. Another session's claim still needs an explicit handoff.
 
 New questions put `Suggested default:` in its own indented paragraph, with a blank line before and after it. The answer field stays below it; existing history is preserved.
 
@@ -112,7 +122,7 @@ New questions put `Suggested default:` in its own indented paragraph, with a bla
   - ans:
 ```
 
-Missing or mismatched records are reported rather than accepted as proof. You can add a note next to the text you want the host to revisit. Put your initials before it, as in `+jx:`, to make the note easy to identify. On ordinary on-record activation, the host checks the latest delivered round and addresses unresolved notes in the next Reply within the scope you authorized. With no unfinished work, the host asks for your next request; idle activation does not schedule backlog work or add records.
+Missing or mismatched records are reported rather than accepted as proof. You can add a note next to the text you want the host to revisit. Put your initials before it, as in `+jx:`, to make the note easy to identify. On ordinary on-record activation, the host checks the latest delivered round and addresses unresolved notes in the next Reply within the scope you authorized. After the Reply records a complete resolution, the host marks an editable source note with `✅+jx:` (using your initials). Closed notebook history requires explicit permission to annotate. With no unfinished work, the host asks for your next request; idle activation does not schedule backlog work or add records.
 
 Notebook ownership prevents cooperating sessions from writing the same notebook together. Another session's claim requires a handoff; age or silence does not authorize taking it over.
 
@@ -133,13 +143,15 @@ With the default `inline-reply: off`, the full answer stays in Reply and chat en
 
 Open that notebook to read the answer. Set `inline-reply: on` for full chat answers, or explicitly request this answer in chat or the terminal. Discussing future output or saying “show me” alone does not change the destination.
 
-When an answer goes in a separate report, its heading is followed by enough of your original question to identify what it answers. The exact rule is at [writing.md, line 29](../references/writing.md#29).
+A short Reply gives you the answer and any limit that changes it. A report first shows how the subject works, then gives the findings. The agent checks whether you can follow the explanation and tell who acts next. [Writing guide, writing.md, line 5](../references/writing.md#choose-the-readers-path)
+
+When an answer goes in a separate report, its heading is followed by enough of your original question to identify what it answers. The exact rule is at [the writing guide](../references/writing.md#preserve-formats).
 
 Necessary notices, blockers and actual feature handoffs still appear in chat. Human labels, including the receipt, follow the configured language.
 
 A design explains intended behavior, preserved guarantees and acceptance. A tracker lists tasks and a **Recovery** section; both are created when needed.
 
-Task states are `TODO`, `DOING`, `BLOCKED` and `DONE`. Work awaiting checks, review or delivery remains `DOING`; `DONE` needs completion evidence.
+Task states are `TODO`, `DOING`, `BLOCKED` and `DONE`. Work awaiting checks, review or delivery remains `DOING`; mark work `DONE` after verifying the requested outcome and finishing required delivery. [Definition of Done](../references/planning.md#definition-of-done)
 
 `save-evidence` defaults off. The host still checks and reviews the work. It skips optional round-proof files and their ordinary recovery reads. Every file produced to do the work stays available, including each draft or revision written for 3ways or any review, regardless of who ran it. Every workflow saves its already-needed original and revised drafts verbatim, including drafts that exist only in the session. For example, a Claude draft sent to Codex as text is available in the round artifacts for later reference. Agentflow prefers writing the draft once or capturing the existing output locally, so the host can save it without generating the whole text again. Explicit cleanup still follows its own rules. You can explicitly ask to inspect other saved evidence.
 
@@ -163,7 +175,9 @@ Evidence storage is separate from saving mode. Records needed to retry feature o
 
 An explicit request to save a named deliverable still applies. Turning evidence storage on affects future work; it does not recreate missing history.
 
-Above 750 notebook lines, or on request, older completed rounds can move into one adjacent `<notebook-stem>.archive.md`. Unresolved work and the latest completed round remain live. An explicit notebook rename includes its archive and preserves history.
+Above 750 notebook lines, or on request, Agentflow moves all eligible older completed rounds into one adjacent `<notebook-stem>.archive.md`. Unresolved work and the latest completed round remain live. An explicit notebook rename includes its archive and preserves history.
+
+When rounds move, Agentflow updates citations in maintained records such as the system invariant registry. Links in historical text keep their original wording and can lead through a forwarding link outside STATUS. STATUS shows one link to the archive. If a link cannot be preserved and verified, the affected round stays live. [Archive rules](../references/delivery.md#notebook-and-delivery)
 
 `backlog.md` holds future work: `proposed` means suggested, and `deferred` means accepted but postponed. Ask to review the backlog and select work before execution; an entry grants no implementation authority.
 
@@ -207,7 +221,7 @@ Send `eli5: run-tasks` to get a downloadable HTML lesson explaining that command
 
 Everything after `eli5:` is explanation data, including commands and markers; put an actual off-record instruction before `eli5:`.
 
-HTML authoring and revisions require GPT Astra/high or Claude Opus/high through supported model/effort controls. If neither is available, the host reports that limitation and needs owner authorization before substituting a model.
+A subagent authors or revises the HTML lesson using the [visual implementation rule](../references/work.md#visual-implementation).
 
 The lesson uses a subject-specific visual model, meaningful interaction and purposeful animation. Progression stays reader-controlled and replayable; essential meaning remains available as text or static output.
 
@@ -221,17 +235,45 @@ Keyboard, reduced-motion and print/text/no-script views keep the explanation usa
 
 Browser checks cover desktop and narrow layouts, meaningful transitions, controls, accessibility and the delivered opening mode. Unperformed checks are disclosed.
 
-The host loads the [dedicated visual prompt (eli5.md, line 1)](../references/eli5.md) only for this request. Ordinary activation does not load it.
+The [visual lesson guidance (eli5.md, line 1)](../references/eli5.md) also applies when `full-explore` builds its chapters. Ordinary startup and quoted examples do not load it.
 
 Existing language, privacy, notebook and receipt rules remain.
 
 Sending or publishing the file needs separate authority.
 
+## Walk through a repository
+
+Send `full-explore` in the project.
+
+The host traces entry points to visible outcomes and works backwards from writes to the actions that caused them.
+
+Open one local index for the overview, inventory and chapters.
+
+Each major journey has architecture and flow diagrams, an interactive demonstration and a static explanation.
+
+Predict what a failure or retry leaves behind, change one condition, then follow the diagram to the code and tests.
+
+The inventory defaults to `docs/map.md`.
+
+If `docs/` auto-publishes, is unsuitable or has unclear visibility, the host uses a verified private location in the current Ask’s artifacts.
+
+It reports blocked items when no safe destination exists.
+
+The [walkthrough command (full-explore.md, line 7)](../references/full-explore.md#scope-throughout-the-task) creates only local documentation and lessons, including on resume.
+
+It skips product edits, update checks, installation, external workers, commits and pushes.
+
+Chat includes the full local path, opening instructions, a first interaction, coverage and limits.
+
+Demonstrations and product checks count separately.
+
+Send `eli5: full-explore` for an explanation of the command alone.
+
 ## Choose a task mode or advisor
 
 Ordinary work needs no mode. The host chooses enough investigation, planning and checking for the request.
 
-Use `fast-lane <task>` for direct host execution. It skips ordinary delegation, advisors, new design/tracker creation, separate review and routine progress entries. Pending-batch storage still applies. Input capture, recovery, checks, host review and authorized delivery remain.
+Use `fast-lane <task>` for direct host execution, subject to [visual implementation routing](../references/work.md#visual-implementation). It skips ordinary delegation, advisors, new design/tracker creation, separate review and routine progress entries. Pending-batch storage still applies. Input capture, recovery, checks, host review and authorized delivery remain.
 
 Use `skip-review <task>` to retain ordinary planning and execution while replacing ordinary separate review with host review, including the usual risk-boundary review requirement.
 
@@ -240,6 +282,8 @@ Both modes follow one identified task through corrections and resume, then expir
 A bare command uses clear unfinished work; otherwise the host asks for a task or waits.
 
 Explicit plans/reviews, configured gates and feature rules still apply; `skip-review` replaces earlier review requests, while same-message or later explicit review requirements prevail.
+
+In host-led work, a subagent produces and edits HTML lessons, standalone images or graphics, 2D or 3D assets, animation, audio or video. Other deliverables follow ordinary routing. The host retains its model and effort. Agentflow tries Astra at medium, then Opus at medium, and reports a blocker if both are unavailable. Explicit executor, model or effort choices take precedence. [Visual implementation routing](../references/work.md#visual-implementation)
 
 Use `go-hunt <topic>` for a requirements interview. The host inspects context, asks connected short rounds about the goal, assumptions and strongest relevant challenge, then follows up on your answers.
 
@@ -271,9 +315,9 @@ Use `brownfield <task>` for an eight-step path through unfamiliar existing code,
 
 An existing repository alone does not activate it. No separate installation or eight-advisor sequence is required; ordinary approvals and review remain. Questions go in the devlog; waiting for your answer closes the round and releases its settled claim. Passed gates proceed automatically unless you requested a guided pause. See the [agent brownfield procedure](../references/brownfield.md).
 
-Use `advisors: requirements, explore` for focused advice. The host can also choose advisors for a named investigation gap; advice authorizes no proposed changes and requires no separate worker per role.
+Brownfield saves each gate outcome before continuing, even with `save-evidence: off`.
 
-Use `slide-guides [request]` to apply the bundled workflow to a slide outline or deck you ask for. [Slide guides](../references/slide-guides.md)
+Use `advisors: requirements, explore` for focused advice. The host can also choose advisors for a named investigation gap; advice authorizes no proposed changes and requires no separate worker per role.
 
 ### Advisors and references
 
@@ -331,7 +375,7 @@ Codex writes the final synthesis and makes reasoned technical decisions. A parti
 
 Technical dissent is recorded with Codex’s final reasons; consensus means both explicitly accepted identical final content.
 
-Missing required participants or valid blind drafts leaves provisional work. Owner-only choices, required proof and approval gates remain binding; this grants no implementation approval. See [review.md, line 78](../references/review.md#3ways-compare-before-implementation).
+Missing required participants or valid blind drafts leaves provisional work. Owner-only choices, required proof and approval gates remain binding; this grants no implementation approval. See [review.md, line 84](../references/review.md#3ways-compare-before-implementation).
 
 External planning prefers Claude CLI drafting followed by Codex challenge/synthesis; a Codex host can do the latter directly. Native prefers the same roles within supported native/direct-host controls.
 
@@ -349,7 +393,9 @@ The host first checks the work. Changed code, operational prompts, product artif
 
 Implementation reviews, including retrospective reviews, check **intent and decisions**: trace accepted design goals and acceptance criteria to code/tests, and material mechanisms back to an accepted purpose. Reviewers assess consequential tradeoffs, failure paths and simpler adequate choices, flagging mismatches, unsupported mechanisms and missing proof without inventing intent.
 
-Without a design, they use accepted requirements and disclose missing context; they do not create a design. This adds no review stage or product-goal revalidation. See the [review checklist (review.md, line 116)](../references/review.md#116).
+Reviewers compare changed requirements, acceptance criteria, invariants and transitions with the accepted revision. They also compare changed or removed tests with replacement coverage, including assertions, rejected cases, failures and real boundaries.
+
+Without a design, they use accepted requirements and disclose missing context; they do not create a design. This adds no review stage or product-goal revalidation. See the [review checklist (review.md, line 106)](../references/review.md#inspect-the-finished-result).
 
 `review-order` defaults to `external`: counterpart CLI, then fresh native agent, then disclosed host fallback. Separate review prefers a different known planner family when supported, then another configured model. Repeated or unknown identity is disclosed; it is not proof of diversity.
 
@@ -371,13 +417,29 @@ Use `deep-review [target]` to request it at any risk. For example, `deep-review 
 
 Every review of an implementation result, including a retrospective review, states its risk level and a short reason. Answers also tell you about blockers, uncertainty that affects your decision, sensitive actions needing attention and actual approval requests. Other routine review accounting stays out of the answer and is saved only when evidence storage is on. When you need to inspect a sensitive change, the host identifies the path and consequence.
 
-The host may retain a verified recurring or severe review lesson in the existing team review record or `<ag-dir>/sys-review.md`. Lessons guide future reviews. See [triage (review.md, line 134)](../references/review.md#risk-triage) and [deep review (deep-review.md, line 1)](../references/deep-review.md).
+In the devlog Reply, look just before Questions for a flush-left paragraph that introduces the change’s risk assessment as a reference for human code review.
+
+The host may retain a verified recurring or severe review lesson in the existing team review record or `<ag-dir>/sys-review.md`. Lessons guide future reviews. See [triage (review.md, line 144)](../references/review.md#risk-triage) and [deep review (deep-review.md, line 1)](../references/deep-review.md).
+
+Agents [limit optional work](../references/project-rules.md#shared-project-rules) to a concrete need or credible risk when the extra effort could change the outcome or a decision.
+
+For example, if a test fails because its environment is misconfigured, correct the setup and rerun the affected test first.
+
+Widen the run if the same setting could invalidate other results.
 
 Checks are selected by the failure they can expose. For a consequential requirement that remains unproved, the agent chooses the cheapest check that distinguishes correct behavior from a plausible defect. It can use examples, properties, reference comparisons, input fuzzing, targeted mutation or integration/failure tests; these are options, not a fixed tool sequence.
 
-State models help with cancellation, ownership, retries and recovery. Formal methods are selective: a completed model check or proof covers stated properties and assumptions, and implementation correspondence needs separate evidence. A verified model alone cannot certify production code.
+Before changing state-dependent behavior such as cancellation or retries, the agent lists allowed transitions. This also applies with planning off. In a review, the agent reconstructs what the code does and compares it with the accepted rules. [State and ordering (verification.md, line 41)](../references/verification.md#state-and-ordering)
+
+The agent starts with tools already available in the project. For a specific gap, it can evaluate XState for executable models, Stately Studio for diagrams, or TLA+/TLC for ordering and recovery. Tool examples grant no permission to install dependencies or upload data. Formal results cover stated properties and assumptions. Showing that production code matches the model takes a separate check. [Tool selection (verification.md, line 13)](../references/verification.md#tool-discovery)
+
+For new or substantially rewritten consequential logic, prefer deterministic decisions with I/O and effect execution kept separate. Test core rules with examples, properties and targeted models or mutations where useful. Check ordering, retries, idempotency and crash recovery at the real effect and persistence boundaries. Replay authorized inputs where useful. [Functional core and imperative shell](../references/verification.md#functional-core-and-imperative-shell).
+
+When feasible, the agent keeps a focused regression for a reproducible consequential fix. In an authorized subsystem audit, it checks accepted guarantees against real code and searches for serious or recurring bugs that lack regression coverage. A read-only reviewer reports findings or asks the host to run a check. [Audit rules (verification.md, line 19)](../references/verification.md#subsystem-audits)
 
 Authorized repairs preserve requirements and assertions, rerun affected checks and required review, and honor existing limits. Otherwise the agent stops after two unsuccessful repairs of the same failure, with finite time/resource limits chosen before repair. Missing proof, new authority needs and unresolved consequential decisions stop dependent work.
+
+When the agent uses an advanced technique for implementation or review, including design work that informed the code, the result names it and briefly explains what it helped decide or check, the outcome, and any important limits. Routine unit and end-to-end tests alone do not trigger this disclosure. [Reporting rule (verification.md, line 93)](../references/verification.md#acceptance-and-claims)
 
 These changes strengthen review without guaranteeing zero regressions or removing required human decisions/approvals. No automation-rate experiment runs automatically; a less-than-5% human-involvement claim needs representative measurements and uncertainty. See [adaptive verification (verification.md, line 1)](../references/verification.md#1).
 
@@ -385,7 +447,9 @@ These changes strengthen review without guaranteeing zero regressions or removin
 
 `gate-design: on` requires design approval before implementation and conflicts with `plan-mode: off`. `gate-tracker: on` requires approval of checked results before final delivery when a task tracker exists. A tracker created only to store pending batches does not trigger this gate.
 
-Both gates default off. An empty answer never approves; an unchanged result already approved needs no repeated permission. See the [settings reference](CHEATSHEET.md#agjson--switches--alphabetical) and [agent planning](../references/planning.md#planning-modes-and-gates) / [review rules](../references/review.md).
+Set `switches.gate-risk` to `high` and list full branch refs such as `["refs/heads/main"]` in `protected-refs` in the target’s committed configuration. The host checks high-risk changes off the branch and waits for owner approval of the exact candidate and action. A changed target tip, candidate or applicable policy requires renewed approval. Terminal feature merges and looper runs stop before advancing an enabled target and hand off to the host. Use repository enforcement for other writers to shared remotes. [Protected-branch approval](../references/planning.md#protected-branch-approval).
+
+All three gates default to `off`. An empty answer never approves; an unchanged result already approved needs no repeated permission. See the [settings reference](CHEATSHEET.md#agjson--switches--alphabetical) and [agent planning](../references/planning.md#planning-modes-and-gates) / [review rules](../references/review.md).
 
 ## Work on a separate feature
 
@@ -491,7 +555,7 @@ Switching branches, rewriting history, uncertain integration results or conflict
 
 An active Git operation or lock can pause landing. Resume the same queue after it ends; successful tasks stay preserved.
 
-Defaults are 3 working groups and 2 repairs per group, set in `looper-limits`. Active attempts retain their selections; new attempts use the settings read for that run. Each CLI attempt has a 20-minute timeout that preserves and blocks unfinished work on expiry.
+Defaults are 3 working groups and 2 repairs per group, set in `looper-limits`. Active attempts retain their selections; new attempts use the settings read for that run. Set `looper-limits.worker-timeout-minutes` to a whole number from 1 to 1440 (default 20). This covers each new CLI worker session, including time spent waiting for ordinary review. On timeout, the looper stops the attempt and preserves and blocks unfinished work. [Copilot workers inherit standard proxy settings and hide credential-bearing values from shell tools](../references/copilot.md#standalone-cli).
 
 Native dispatch needs the live host and its result mailbox. Closing the host does not authorize switching to CLI or another provider.
 
@@ -557,7 +621,7 @@ On the next `run-tasks` or `agf looper run <run-root>`, the coordinator imports 
 
 Identical answers are idempotent; conflicting replacements are rejected. An answer alone does not fix the cause or prove a worker stopped.
 
-Outstanding native work additionally needs actual stopped-result proof; see [the inbox contract (looper.md, line 115)](../references/looper.md#115).
+Outstanding native work additionally needs actual stopped-result proof; see [the inbox contract (looper.md, line 109)](../references/looper.md#native-handoff-and-owner-inbox).
 
 “Resume” means continue preserved work, not roll the repository back or rerun everything. Repair/review of merge conflicts is bounded (default 2 repairs). Failed tasks, provider errors and timeouts have no general automatic retry/backoff; technical corrections and another invocation may be needed. Missing identity or unknown external effects can still require human investigation.
 
@@ -571,7 +635,13 @@ Preserve evidence until failures are understood; do not clear claims or rewrite 
 
 ## Change configuration deliberately
 
-Settings live at `<checkout>/<ag-dir>/ag.json`, normally `.agentflow/ag.json`. Ask for named changes or edit deliberately; missing ordinary keys use defaults. Current configuration schema is 14, separate from package version.
+Settings live at `<checkout>/<ag-dir>/ag.json`, normally `.agentflow/ag.json`. Ask for named changes or edit deliberately; missing ordinary keys use defaults. Current configuration schema is 15, separate from package version.
+
+Feature and Looper share project settings discovery. With one canonical `.agentflow/ag.json`, they can skip a broken sample under `examples/`. They stop and name the paths if another potential settings file is broken or two files claim the project.
+
+Omit `ag-dir` to use `.agentflow`. Explicit null is invalid.
+
+Choose a bundled worker label or define your own. Set `pipeline-roles.implementation` to `fast`, then add its `model/effort` pair to the selected `model-family` group. [Worker settings](../references/review.md#worker-settings)
 
 `use-lang` controls new user-facing text, including template labels and receipts. Machine-facing instructions, repository agent directives and native/external worker prompts stay English regardless of OS/configured locale; quoted inputs/source stay intact. Worker prompts specify user-facing deliverable language separately. Without it, the host uses OS locale then `en-us`; typing in a language does not select it. Explicit response/target-language requests override the setting.
 
@@ -579,11 +649,29 @@ Original input, history, machine syntax and established artifact languages stay 
 
 `auto-commit` and `auto-push` default on and are independent. Ask for both off if you want neither automatic delivery action; the narrow bootstrap exception above still applies unless commits are forbidden.
 
-Verified task changes and owner edits are committed separately, subject to the pre-existing-content exclusion after bootstrap. Git delivery grants no deployment, publication, external-message or unrelated-change authority.
+With `auto-commit` on, the agent commits only files it changed for the task, including task records and settings.
 
-`save-evidence` is required `on|off`, default `off`, in schema 14. Setup/migration adds `off` only when absent and preserves valid values; invalid values stop dependent work. Terminal feature/looper commands require host migration before using incomplete settings. Use `on` for minimal separate proof; `off` reduces recovery detail without removing design/tracker/devlog/Git recovery. It does not waive checks, reviews or approvals.
+If you change a heading and the agent fixes a link in the same file, the commit includes both edits.
+
+The agent commits the whole file as it stands in the working tree, even if you staged only part of it.
+
+Files you alone edited keep their contents and staging.
+
+With `auto-push` on, the agent pushes authorized task commits, including any shared files.
+
+If the push would also send a separate commit of yours or another unrelated commit, the agent skips the entire push and tells you why.
+
+Setup and feature commands keep their own [Git delivery rules](../references/delivery.md#git-delivery).
+
+`save-evidence` is required `on|off`, default `off`, in schema 15. Setup/migration adds `off` only when absent and preserves valid values; invalid values stop dependent work. Terminal feature/looper commands require host migration before using incomplete settings. Use `on` for minimal separate proof; `off` reduces recovery detail without removing design/tracker/devlog/Git recovery. It does not waive checks, reviews or approvals.
 
 `saving-mode` is required and defaults off. Migration adds a missing value as off and preserves existing on/off. Turning it on reduces optional prose/records and reuses evidence; comprehension, requested detail, required checks, gates and recovery remain. It changes no models or routes.
+
+`pretty-print` defaults to `on`. The bundled Node.js 20+ formatter pretty-prints new and revised English and Chinese Markdown prose, including reports. It splits dense prose into shorter paragraphs and puts grouped standalone links on separate lines. Set `switches.pretty-print` to `"off"` in `ag.json` to skip formatting.
+
+On upgrade, the host renames `auto-format` to `pretty-print` and keeps its `on` or `off` value. If the two keys disagree, the host asks which value to keep.
+
+The formatter edits the supplied draft in place. For the devlog, format only the new Reply in a separate draft. Verify list nesting, links, code, quotes and fixed fields before delivery, and preserve historical text. [Markdown formatting (writing.md)](../references/writing.md#markdown-formatting)
 
 ### Save-evidence and saving-mode together
 
@@ -599,11 +687,11 @@ Read each combination below as `save-evidence` / `saving-mode`:
 
 - **`on` / `on`:** less optional writing, while retaining useful minimal separate evidence. Saving mode never enables evidence storage that is off.
 
-All four preserve files produced to do the work, requested deliverables, required checks and review, approvals, and essential recovery. Dedicated lifecycle, looper, migration and release operational records remain required where applicable. Neither switch changes models or review routes; turning evidence storage on applies prospectively, without recreating past proof.
+All four preserve files produced to do the work, requested deliverables, required checks and review, approvals, and essential recovery. Dedicated Brownfield, lifecycle, looper, migration and release operational records remain required where applicable. Neither switch changes models or review routes; turning evidence storage on applies prospectively, without recreating past proof.
 
 `pipeline-roles` and `model-family` select models/effort for work already chosen, and launch nothing alone. Unsupported selected settings block rather than change silently.
 
-New configurations use family selectors such as `gpt-latest-sol/high` and `claude-latest-sonnet/medium`. At dispatch, Agentflow selects the newest stable concrete model the route can verify for that family and effort. Use a literal such as `gpt-6.2-sol/high` to pin the pair. Existing configurations retain their entries, and retries retain the selected pair. If discovery cannot verify a match, resolve the blocker before trying again. [Worker settings (review.md, line 11)](../references/review.md#worker-settings).
+New configurations use family selectors such as `gpt-latest-sol/high` and `claude-latest-sonnet/medium`. At dispatch, Agentflow selects the newest stable concrete model the route can verify for that family and effort. Use a literal such as `gpt-6.2-sol/high` to pin the pair. Existing configurations retain their entries, and retries retain the selected pair. If discovery cannot verify a match, resolve the blocker before trying again. [Worker settings (review.md, line 15)](../references/review.md#worker-settings).
 
 The standalone looper resolves selectors through the chosen Codex or Claude executable. Looper routes using Copilot, OpenCode or a native host require a verified literal pair. A catalog may be cached. [Looper settings (looper.md, line 5)](../references/looper.md#looper-settings).
 
@@ -621,17 +709,19 @@ Recognized Agentflow 8 input loads a separate procedure. Safe mappings run autom
 
 Proven V8 input with no `threeways` tier retains its effective `better`; explicit tiers survive. The host updates config and current STATUS, removes only confirmed old project hooks/startup units, and keeps history, foreign settings and recoverable private originals.
 
-Earlier aglite schemas 9–13 upgrade to 14. Missing `saving-mode` or `save-evidence` becomes off; existing on/off survives; invalid values stop. For example, `skip-wip: off` maps to `omit-wip: off`, preserving its meaning rather than using a missing-key default.
+Earlier configuration schemas 9–14 upgrade to 15. Missing `saving-mode` or `save-evidence` becomes off; existing on/off survives; invalid values stop. For example, `skip-wip: off` maps to `omit-wip: off`, preserving its meaning rather than using a missing-key default.
 
 Read the saved result and restart if old integrations were loaded. Old active queues/streams need completion or handoff before retirement; they do not become new looper queues. Exact mappings are [agent migration rules](../references/legacy-migration.md), with [later-format upkeep](../references/upkeep.md#automatic-migration).
 
 Use one installation route per host and follow that route's updates in the [package README](https://github.com/xup60521/skills#install). Open a new session after installation or update. Replacement needs explicit approval of a concrete route that preserves unfinished changes, including source checkouts or symlinked installations.
 
+During `full-explore`, the host skips the lookup and leaves the scheduled date unchanged.
+
 When `next_update_date` is due, the host checks the Agentflow stable feed once and schedules another check two calendar days later. Agentflow 8.x is not an upgrade for v9 or the earlier aglite beta. Discovering an update grants no replacement or publication authority; see [agent release-check rules](../references/configuration.md#session-release-check).
 
 ## Know the limits and keep docs current
 
-Agentflow relies on the host following instructions. Installed files and valid paths do not prove discovery, unattended continuation or support on every host. Ordinary work needs no hooks or background runner; initialization, looper and the terminal feature CLI are bounded runtime exceptions.
+Agentflow relies on the host following instructions. Installed files and valid paths do not prove discovery, unattended continuation or support on every host. Ordinary work needs no hooks or background runner; initialization, looper and the terminal feature CLI are bounded runtime exceptions. The host invokes the Markdown formatter as a drafting step.
 
 Windows looper use needs Node.js 20+ and Git for Windows. Follow the [agent Windows rules](../references/windows.md); tests on another platform do not prove native Windows or provider/editor behavior.
 

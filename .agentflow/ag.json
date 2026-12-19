@@ -1,5 +1,5 @@
 {
-  "schema-version": 14,
+  "schema-version": 15,
   "switches": {
     "ag-dir": ".agentflow",
     "inline-reply": "on",

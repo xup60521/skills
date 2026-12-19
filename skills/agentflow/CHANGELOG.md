@@ -1,5 +1,126 @@
 # Changelog
 
+## 9.2.5 — 2026-12-15
+
+- Agentflow now commits only files the agent changed for the task.
+
+  If you both edited the same file, the commit includes the whole current file, including your edits.
+
+  Other files keep their contents and staging.
+
+- Automatic pushes include these task commits and stop if any outgoing commit falls outside the authorized task.
+
+  An unpushed commit that an earlier version created separately for your edits will block automatic pushes.
+
+## 9.2.4 — 2026-12-14
+
+- Agents now reconsider optional work before starting, repeating or continuing it.
+
+  They reuse existing results, stop redundant work safely and expand a focused investigation only when the evidence warrants it.
+
+  Required checks, reviews and approvals still apply.
+
+## 9.2.3 — 2026-12-14
+
+- Use `full-explore` to trace a repository’s major workflows from one local index.
+
+  Each chapter connects diagrams and an offline interactive example to the code and tests.
+
+  The walkthrough skips product edits, external workers, commits and pushes.
+
+- With `auto-commit` on, Agentflow commits verified task changes first, then saves other eligible changes in separate commits across the checkout.
+
+  Edits by other contributors or of unknown origin stay local unless you authorize pushing them.
+
+  If a push would include one of these local-only commits, Agentflow skips the entire push and tells you why.
+
+- Read the result of each accepted phase in the notebook while longer work continues.
+
+  The handoff includes the next checkpoint and, for continuing operations, the last observed activity and links to status and recovery.
+
+- When creating or substantially revising HTML for readers, Agentflow prefers relevant guidance from the Impeccable skill.
+
+  If the skill is unavailable, work continues and the host lets you know at delivery.
+
+## 9.2.2 — 2026-12-09
+
+- Rename the Markdown formatting switch to `pretty-print`.
+
+  Formatting stays enabled by default.
+
+  Set `pretty-print: off` to opt out.
+
+- Upgrade project settings to schema 15.
+
+  The host carries existing `auto-format` values to `pretty-print`, preserving opt-outs.
+
+  Feature and Looper commands direct projects with the old key to the host for migration.
+
+- Clarify how to replace a Claude Code marketplace source within the intended settings scope.
+
+## 9.2.0 — 2026-12-08
+
+- Format new and revised English and Chinese Markdown with the bundled Node.js 20+ formatter. Set `auto-format: off` to skip it. Quoted input, fixed Markdown and notebook history stay outside the formatting step. The port was verified on macOS. Native Windows and Linux execution remains unverified.
+
+- Use the same project settings discovery rules in the Feature and Looper CLIs. Support custom worker labels across chat, Feature and Looper when the selected model catalog defines the label.
+
+- Save Brownfield stage outcomes for recovery even with `save-evidence: off`. Mark fully resolved inline owner notes at their source after saving the Reply.
+
+- Clarify writing and final-audit guidance with concrete examples, explicit conclusions and the limits of each check.
+
+- Remove the dedicated `slide-guides` workflow. Standalone deck requests follow ordinary task routing.
+
+## 9.1.19 — 2026-12-06
+
+- Compare material changes with accepted requirements and check test diffs for lost behavioral coverage during ordinary result review.
+
+- Prefer deterministic decision logic for consequential new or rewritten code. Verify core rules independently and test persistence, effects and recovery at their actual boundaries.
+
+- Add opt-in protected-branch approval. High-risk changes need approval of the exact checked candidate before it advances a protected ref. Terminal feature merges and looper runs defer enabled targets to the host.
+
+## 9.1.18 — 2026-12-02
+
+- Organize writing guidance around what readers need to understand next. Lead each block with its point, make responsibilities and expected results explicit, and check that readers can follow the explanation and act on it.
+
+- Update the English and Traditional Chinese guides and cheatsheets. Preserve the existing writing examples and devlog excerpt rules.
+- Add before-and-after examples based on reader feedback. Adding new examples to the guide requires the owner’s authorization to edit it.
+
+- Report advanced implementation or review techniques when used, including what each technique checked, the outcome and any material limit.
+
+## 9.1.17 — 2026-12-02
+
+- Clarify how to retry a headless site block once in headed Chrome. Switch modes after stopping the task’s own browser session. Use a small temporary window, prefer an external display, and minimize the window promptly for unattended retries.
+
+- Link both cheatsheets directly to the headed Chrome retry instructions.
+
+## 9.1.16 — 2026-12-01
+
+- List allowed transitions before changing state-dependent behavior, even with planning off. Reconstruct actual transitions during reviews and compare them with accepted requirements.
+
+- Start verification with project tools and name optional candidates for state models, generated tests and formal checks. Verify that tools fit and are available before use.
+
+- Keep focused regressions for reproducible consequential fixes where feasible. In authorized subsystem audits, trace accepted guarantees to real-code checks or explicit proof gaps and look for serious or recurring bugs without regression coverage.
+
+- Carry devlog Reply excerpts across line breaks when they belong to the same request. Keep distinct requests and corrections separate.
+
+## 9.1.15 — 2026-11-30
+
+- Define completion by verified outcomes and required delivery. Keep authorized work moving past checkpoints while tracking what remains.
+
+- Route host-led visual and media production to a bounded native worker. Prefer Astra at medium effort and use Opus at medium effort when Astra is unavailable or cannot be verified. This also sets the authoring effort for `eli5:` HTML lessons to medium.
+
+- Use a canonical outline for slide work and deliver offline HTML review builds with embedded annotation and JSON export. Create a separate audience playback build on explicit request.
+
+## 9.1.14 — 2026-11-24
+
+- Put each item in a long series on its own line in user-facing writing. Use nested bullets under a shared label in any language.
+
+- Configure the looper's CLI worker timeout with `looper-limits.worker-timeout-minutes` (default 20), including time spent waiting for ordinary review.
+
+- Pass standard HTTP, HTTPS and bypass proxy settings through to Copilot CLI workers. Keep credential-bearing proxy values out of shell tool environments.
+
+- Clarify how devlog Replies excerpt owner requests and present risk assessments for human code review.
+
 ## 9.1.13 — 2026-11-22
 
 - Pick up unresolved inline owner comments when resuming a notebook and recheck them before delivery.

@@ -145,8 +145,13 @@ async function relay_response(directory, request_id) {
 test('ordinary review relay preserves configured fresh CLI selection and task closeout', { timeout: 30000 }, async () => {
   const acceptance = { ...selection, effort: 'high' }
   const { root, repo } = fixture([['a.txt']], { acceptance })
+  const file = path.join(repo, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(file, 'utf8'))
+  config['looper-limits']['worker-timeout-minutes'] = 45
+  fs.writeFileSync(file, JSON.stringify(config))
   let reviews = 0, task_id, response
   assert.equal(await L.run(root, { checks, agent: async args => {
+    assert.equal(args.timeout_ms, 2_700_000)
     fs.mkdirSync(args.attempt_dir, { recursive: true })
     if (args.role === 'review') {
       reviews++
@@ -771,6 +776,74 @@ test('real Git integration preserves disjoint owner edits, sequential fresh task
   }
   assert.equal(git(repo, 'merge-base', q.base_commit, 'HEAD'), q.base_commit)
   assert.equal(git(repo, 'ls-tree', '-r', '--name-only', 'HEAD').includes('.aglite-records'), false)
+})
+
+test('looper retains the checked result when the committed target requires host landing', { timeout: 30000 }, async () => {
+  const { root, repo } = fixture([['a.txt']])
+  const configFile = path.join(repo, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(configFile))
+  config.switches['gate-risk'] = 'high'
+  config['protected-refs'] = ['refs/heads/main']
+  fs.writeFileSync(configFile, JSON.stringify(config))
+  git(repo, 'add', '.agentflow/ag.json'); git(repo, 'commit', '-m', 'protect main after queue preparation')
+  const old = git(repo, 'rev-parse', 'HEAD')
+  assert.notEqual(await L.run(root, { checks, agent }), 0)
+  const saved = read(root)
+  assert.match(saved.lane_error, /Risk gate requires host continuation.*refs\/heads\/main/)
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), old)
+  assert.equal(fs.existsSync(path.join(repo, 'a.txt')), false)
+  assert.equal(git(repo, 'show', `${saved.integration.result}:a.txt`), 'G1/T1-1')
+  assert.notEqual(await L.run(root, { checks, agent }), 0)
+  assert.equal(read(root).integration.result, saved.integration.result)
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), old)
+  // Emulate a host landing the exact checked result in this fixture.
+  git(repo, 'merge', '--ff-only', saved.integration.result)
+  assert.equal(await L.run(root, { checks, agent }), 0)
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), saved.integration.result)
+})
+
+test('risk policy resolves committed canonical configuration and rejects invalid or ambiguous policy', () => {
+  const { repo } = fixture([['a.txt']])
+  const { require_host_for_protected_ref } = require('./looper-state')
+  const gitArgv = (cwd, argv) => git(cwd, ...argv)
+  const ref = 'refs/heads/main'
+  const configFile = path.join(repo, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(configFile))
+  const base = git(repo, 'rev-parse', 'HEAD')
+  const verify = (tip, branch = ref) => require_host_for_protected_ref(gitArgv, repo, tip, branch)
+  const commitConfig = (text, note) => {
+    fs.writeFileSync(configFile, text)
+    git(repo, 'add', '.agentflow/ag.json'); git(repo, 'commit', '-m', note)
+    return git(repo, 'rev-parse', 'HEAD')
+  }
+  const enabled = { ...config, switches: { ...config.switches, 'gate-risk': 'high' }, 'protected-refs': [ref] }
+  fs.writeFileSync(configFile, JSON.stringify(enabled))
+  assert.doesNotThrow(() => verify(base))
+  const protectedTip = commitConfig(JSON.stringify(enabled), 'enable protection')
+  fs.writeFileSync(configFile, JSON.stringify(config))
+  git(repo, 'add', '.agentflow/ag.json')
+  assert.throws(() => verify(protectedTip), /requires host continuation/)
+  assert.doesNotThrow(() => verify(protectedTip, 'refs/heads/other'))
+  const candidate = commitConfig(JSON.stringify(config), 'candidate removes protection')
+  git(repo, 'replace', protectedTip, candidate)
+  assert.throws(() => verify(protectedTip), /requires host continuation/)
+  for (const [note, text] of [
+    ['invalid JSON', '{'],
+    ['missing refs', JSON.stringify({ switches: { 'gate-risk': 'high' } })],
+    ['duplicate refs', JSON.stringify({ ...enabled, 'protected-refs': [ref, ref] })],
+    ['glob ref', JSON.stringify({ ...enabled, 'protected-refs': ['refs/heads/*'] })]
+  ]) assert.throws(() => verify(commitConfig(text, note)), /cannot verify target policy/)
+  fs.mkdirSync(path.join(repo, 'custom'))
+  git(repo, 'mv', '.agentflow/ag.json', 'custom/ag.json')
+  fs.writeFileSync(path.join(repo, 'custom/ag.json'), JSON.stringify({ ...enabled, switches: { ...enabled.switches, 'ag-dir': 'custom' } }))
+  fs.mkdirSync(path.join(repo, 'nested'))
+  fs.writeFileSync(path.join(repo, 'nested/ag.json'), '{}')
+  git(repo, 'add', 'custom/ag.json', 'nested/ag.json'); git(repo, 'commit', '-m', 'custom canonical policy')
+  assert.throws(() => verify(git(repo, 'rev-parse', 'HEAD')), /requires host continuation/)
+  fs.mkdirSync(path.join(repo, '.agentflow'), { recursive: true })
+  fs.writeFileSync(configFile, JSON.stringify(config))
+  git(repo, 'add', '.agentflow/ag.json'); git(repo, 'commit', '-m', 'ambiguous canonical policy')
+  assert.throws(() => verify(git(repo, 'rev-parse', 'HEAD')), /multiple target policies/)
 })
 
 test('third group starts while first integration waits and second task still runs', { timeout: 30000 }, async () => {
@@ -1478,7 +1551,7 @@ test('repair accepts a legitimate Markdown setext heading underline', { timeout:
   assert.equal(fs.readFileSync(path.join(repo, 'a.md'), 'utf8'), 'Legitimate heading\n=======\n\nResolved product documentation.\n')
 })
 
-test('ag.json alone selects shared implementation/acceptance tiers and extensible catalogs', () => {
+test('ag.json alone selects shared implementation/acceptance tiers and extensible catalogs and labels', () => {
   const { root, repo } = fixture([['a.txt']])
   const file = path.join(repo, '.agentflow/ag.json')
   const config = JSON.parse(fs.readFileSync(file))
@@ -1488,7 +1561,8 @@ test('ag.json alone selects shared implementation/acceptance tiers and extensibl
     acceptance: { kind: 'native', provider: 'owner-host', 'model-family': 'owner-catalog' },
     '//': 'ignored explanatory text'
   }
-  config['model-family'] = { 'owner-catalog': { basic: 'namespace/model/low', better: 'review-model/high', '//': 'comment' } }
+  config['model-family'] = { 'owner-catalog': { fast: 'namespace/model/low', better: 'review-model/high', '//': 'comment' } }
+  config['pipeline-roles'].implementation = 'fast'
   config['pipeline-roles']['//'] = 'comment'
   fs.writeFileSync(file, JSON.stringify(config))
   const settings = L.read_settings(repo)
@@ -1496,6 +1570,7 @@ test('ag.json alone selects shared implementation/acceptance tiers and extensibl
   assert.equal(L.select(settings, 'task').effort, L.select(settings, 'repair').effort)
   assert.equal(L.select(settings, 'task').model, 'namespace/model')
   assert.equal(L.select(settings, 'task').effort, 'low')
+  assert.equal(L.select(settings, 'task').source.tier, 'fast')
   assert.deepEqual(L.select(settings, 'review'), L.select(settings, 'acceptance'))
   assert.equal(L.select(settings, 'review').model, 'review-model')
   assert.equal(L.select(settings, 'review').source.tier, 'better')
@@ -1539,7 +1614,11 @@ test('invalid selected settings fail before claims; status remains read-only wit
     [c => { c['looper-routes'].task.model = 'duplicate' }, /belongs in model-family/],
     [c => { c['looper-limits']['max-workers'] = 0 }, /looper-limits.max-workers/],
     [c => { c['looper-limits']['max-repairs'] = -1 }, /looper-limits.max-repairs/],
-    [c => { c['looper-limits']['max-workers'] = null }, /looper-limits.max-workers/]
+    [c => { c['looper-limits']['max-workers'] = null }, /looper-limits.max-workers/],
+    ...[0, 1441, 1.5, '60', null].map(value => [
+      c => { c['looper-limits']['worker-timeout-minutes'] = value },
+      /looper-limits.worker-timeout-minutes/
+    ])
   ]
   for (const [mutate, error] of cases) {
     const config = JSON.parse(original); mutate(config)
@@ -1557,6 +1636,29 @@ test('invalid selected settings fail before claims; status remains read-only wit
   fs.writeFileSync(file, JSON.stringify(config))
   assert.equal(L.read_settings(repo).max_workers, 3)
   assert.equal(L.read_settings(repo).max_repairs, 2)
+  assert.equal(L.read_settings(repo).worker_timeout_ms, 1_200_000)
+})
+
+test('looper CLI records the configured duration for a new worker', () => {
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agf-worker-timeout-')))
+  const executable = path.join(home, 'worker.js')
+  fs.writeFileSync(executable, 'process.exitCode = 1\n')
+  const { root, repo } = fixture([['a.txt']], { task: { ...selection, executable } })
+  const file = path.join(repo, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(file, 'utf8'))
+  config['looper-limits']['worker-timeout-minutes'] = 1440
+  fs.writeFileSync(file, JSON.stringify(config))
+  const run = spawnSync(process.execPath, [path.join(__dirname, 'agf.js'), 'looper', 'run', root],
+    { cwd: repo, encoding: 'utf8', timeout: 20000 })
+  assert.equal(run.status, 2, run.error?.message || run.stderr)
+  const attempts = path.join(root, 'attempts')
+  const [id, extra] = fs.readdirSync(attempts)
+  assert.ok(id)
+  assert.equal(extra, undefined)
+  const launch = JSON.parse(fs.readFileSync(path.join(attempts, id, 'launch.json')))
+  assert.equal(launch.role, 'task')
+  assert.equal(launch.timeout_ms, 86_400_000)
+  assert.equal(read(root).groups[0].state, 'blocked')
 })
 
 test('queue refuses editable worker and limit overrides', () => {
@@ -1743,7 +1845,7 @@ test('request mutation after a native pause blocks resume while status preserves
 test('coordinator requires host migration for old configuration schema without rewriting it', () => {
   const { repo } = fixture([['a.txt']])
   const file = path.join(repo, '.agentflow/ag.json'), config = JSON.parse(fs.readFileSync(file))
-  for (const version of ['aglite-5', 8, 9, 10, 11, 12, 13, String(current_schema), current_schema + 1]) {
+  for (const version of ['aglite-5', 8, 9, 10, 11, 12, 13, 14, String(current_schema), current_schema + 1]) {
     config['schema-version'] = version; fs.writeFileSync(file, JSON.stringify(config))
     const before = fs.readFileSync(file)
     assert.throws(() => L.read_settings(repo), new RegExp(`migrate to integer ${current_schema} via the host`))
@@ -1761,6 +1863,7 @@ test('terminal readers reject legacy fields even at the current schema', () => {
   const config = JSON.parse(fs.readFileSync(file))
   const C = require('./feature-common')
   for (const legacy of [
+    { switches: { 'auto-format': 'off' } },
     { switches: { 'skip-plan': 'on' } },
     { switches: { 'review-order': 'external-first' } },
     { switches: { 'review-order': 'native-first' } },
@@ -1776,7 +1879,7 @@ test('terminal readers reject legacy fields even at the current schema', () => {
     assert.throws(() => C.discover(repo), /migration/i)
     assert.throws(() => L.read_settings(repo), /migration/i)
     const key = Object.keys(legacy.switches || {})[0]
-    if (key === 'skip-plan' || legacy.switches?.[key] === 'external-first') {
+    if (['auto-format', 'skip-plan'].includes(key) || legacy.switches?.[key] === 'external-first') {
       const result = spawnSync(process.execPath, [path.join(__dirname, 'agf.js'), 'looper', 'run', root], { cwd: repo, encoding: 'utf8', timeout: 15000 })
       assert.equal(result.status, 1, result.stderr || result.stdout)
       assert.match(result.stdout, new RegExp('migration.*' + key))
@@ -2021,7 +2124,7 @@ test('configuration collisions and legacy locations fail before claims or writes
 test('current config requires the bundled schema and safe ag-dir, without rewriting source', () => {
   const { repo } = fixture([['a.txt']])
   const file = path.join(repo, '.agentflow/ag.json'), original = fs.readFileSync(file)
-  for (const version of [9, 10, 11, 12, 13, 'aglite-5', String(current_schema), current_schema + 1]) {
+  for (const version of [9, 10, 11, 12, 13, 14, 'aglite-5', String(current_schema), current_schema + 1]) {
     const config = JSON.parse(original); config['schema-version'] = version
     const bytes = JSON.stringify(config); fs.writeFileSync(file, bytes)
     assert.throws(() => L.read_settings(repo), new RegExp(`migrate to integer ${current_schema}`))
@@ -2034,6 +2137,14 @@ test('current config requires the bundled schema and safe ag-dir, without rewrit
   }
   const config = JSON.parse(original); delete config['schema-version']
   fs.writeFileSync(file, JSON.stringify(config)); assert.doesNotThrow(() => L.read_settings(repo))
+  config.switches['pretty-print'] = 'off'
+  fs.writeFileSync(file, JSON.stringify(config))
+  assert.doesNotThrow(() => L.read_settings(repo))
+  config.switches['pretty-print'] = false
+  const invalid = JSON.stringify(config)
+  fs.writeFileSync(file, invalid)
+  assert.throws(() => L.read_settings(repo), /Invalid pretty-print/)
+  assert.equal(fs.readFileSync(file, 'utf8'), invalid)
 })
 
 test('saving-mode accepts exact on/off and refuses missing or invalid values before claims', async () => {

@@ -116,6 +116,41 @@ test('configuration refuses ambiguity, unsafe routing and unrelated looper valid
   await assert.rejects(F.create('ambiguous', { cwd: root }), /could not safely determine the project configuration/)
   assert.equal(C.git(root, ['rev-parse', '--verify', 'feature/ambiguous'], { allowFailure: true }).status, 128)
 })
+test('feature and Looper share project configuration discovery', t => {
+  const root = fixture(t), L = require('./looper')
+  const canonical = path.join(root, '.agentflow/ag.json')
+  const original = fs.readFileSync(canonical, 'utf8')
+  const example = path.join(root, 'examples/demo/ag.json')
+  const possible = path.join(root, 'records/ag.json')
+  const readers = [() => C.discover(root).file, () => path.join(root, L.read_settings(root).file)]
+  fs.mkdirSync(path.dirname(example), { recursive: true })
+  fs.writeFileSync(example, '{')
+  for (const read of readers) assert.equal(read(), canonical)
+  const config = JSON.parse(original)
+  delete config.switches['ag-dir']
+  fs.writeFileSync(canonical, JSON.stringify(config))
+  for (const read of readers) assert.equal(read(), canonical)
+  fs.mkdirSync(path.dirname(possible))
+  fs.writeFileSync(possible, '{')
+  for (const read of readers) assert.throws(read, /records.*ag\.json/)
+  config.switches['ag-dir'] = 'records'
+  fs.writeFileSync(possible, JSON.stringify(config))
+  for (const read of readers) assert.throws(read, /Configuration collision/)
+  fs.renameSync(possible, path.join(root, 'other.json'))
+  config.switches['ag-dir'] = null
+  fs.writeFileSync(canonical, JSON.stringify(config))
+  for (const read of readers) assert.throws(read, /switches\.ag-dir/)
+  fs.writeFileSync(canonical, original)
+  fs.symlinkSync(canonical, possible)
+  for (const read of readers) assert.throws(read, /Symlink path refused/)
+  fs.renameSync(possible, path.join(root, 'saved-link'))
+  fs.renameSync(canonical, path.join(root, 'saved-config'))
+  fs.renameSync(example, path.join(root, 'saved-example'))
+  fs.writeFileSync(possible, '{}')
+  for (const read of [...readers, () => C.discover(root, { allowAbsent: true })]) {
+    assert.throws(read, /records.*ag\.json/)
+  }
+})
 test('changed source and foreign ownership refuse mutation', t => {
   const root = fixture(t), file = path.join(root, 'result.txt')
   fs.writeFileSync(file, 'owner edit')
@@ -247,7 +282,7 @@ test('recognized exact A-001 preparation appends only missing Reply and next Ask
 })
 test('invalid recognized switches stop before branch/worktree mutation', async t => {
   const root = fixture(t), configPath = path.join(root, '.agentflow/ag.json')
-  for (const [key, value] of [['save-evidence', undefined], ['save-evidence', 'invalid'], ['save-evidence', true], ['auto-commit', 'invalid'], ['gate-tracker', true], ['plan-mode', 'always'], ['plan-order', 'unrecognized'], ['review-order', 'external-first']]) {
+  for (const [key, value] of [['save-evidence', undefined], ['save-evidence', 'invalid'], ['save-evidence', true], ['auto-commit', 'invalid'], ['pretty-print', true], ['auto-format', 'off'], ['gate-tracker', true], ['plan-mode', 'always'], ['plan-order', 'unrecognized'], ['review-order', 'external-first']]) {
     const config = { 'schema-version': require('../assets/.agentflow/ag.json')['schema-version'], switches: { 'save-evidence': 'off', 'saving-mode': 'off', [key]: value } }
     fs.writeFileSync(configPath, JSON.stringify(config))
     const before = fs.readFileSync(configPath)

@@ -8,11 +8,11 @@ Checkout: /home/zup/code/skills
 
 Branch: main
 
-Current: A-005 awaiting next request; A-003 and A-004 completed and pushed to `origin/main`.
+Current: A-006 awaiting next request; A-005 committed locally, push pending owner answer (Q-005-1).
 
-Proven: personal Agentflow fork synced to upstream v9.1.13 (`d6f5788`), reviewed by 3-model council (`claude-opus-5-5`, `gpt-6.2-sol`, `gemini-4-neon`), project config migrated to `.agentflow/ag.json` (schema 14), and `main` pushed to `origin/main` (`xup60521/skills`).
+Proven: personal Agentflow fork synced to upstream v9.2.5 (`1e1baa1`) with all personal ports kept; full suite on Linux 418 tests, 408 pass, 0 fail, 10 skips; independent Opus review found no correctness problems. Project config migrated to schema 15.
 
-Next: awaiting next request.
+Next: answer Q-005-1 (push) and Q-005-2 (trim redundant customizations).
 
 Archived eras: none.
 ---
@@ -250,3 +250,59 @@ Archived eras: none.
 ---
 
 # → Ask / A-005 (zup-swift-book)
+
++ godev
+  update the agentflow skill to agfnow/agentflow while keeping my additional changes. Evaluate if my customizations are necessary or not.
+
+## [RUN-001] Event — 2026-12-19 18:39:00 +0800 (A-005)
+
+- Three-way merged upstream `agfnow/agentflow` `v9.2.5` (`1e1baa14657e9358cf58c3503384a89574a3b642`) onto the fork from base `v9.1.13` (`d6f5788`). 31 fork-touched files: 26 merged cleanly, 5 conflicted (`SKILL.md`, `package.json`, `references/design-sync.md`, `references/looper.md`, `scripts/looper-agent.js`) and were resolved by keeping both upstream's change and the personal port.
+- Adapted the GPT visual-design guard to upstream's new Astra-first visual route (`references/work.md`, guides, cheatsheets). Dropped the guard in `references/slide-guides.md` because upstream removed that workflow.
+- Migrated `.agentflow/ag.json` schema 14 → 15 (no `auto-format` key present, so nothing else changed).
+- Checks: `npm test` on Linux, 418 tests, 408 pass, 0 fail, 10 macOS/zsh-only skips. Independent read-only Opus review: no correctness findings; one cheatsheet wording gap, fixed.
+
+# → Reply / A-005
+
+* _2026-12-19 18:39:00 +0800_
+
+1. "update the agentflow skill to agfnow/agentflow while keeping my additional changes. Evaluate if my customizations..."
+
+   - **Updated to upstream 9.2.5.** New upstream features now in the fork: Markdown `pretty-print` formatter (schema 15), `full-explore`, configurable looper worker timeout, protected-branch approval, task-scoped `auto-commit`/`auto-push`, and Astra-first visual production. `slide-guides` was removed upstream. Every personal port is kept. OpenCode workers now use the configurable timeout instead of the fixed 20 minutes. See [FORK.md](../skills/agentflow/FORK.md) "9.2.5 integration".
+
+   - **Customizations still needed:**
+     - **OpenCode looper provider:** upstream still supports only Codex/Claude/Copilot.
+     - **Linux/Windows recoverable cleanup (`recovery-bin.js`):** upstream 9.2.5 still refuses feature commands on Linux. Without this port, `new-feature`/`merge-feature`/`drop-feature` stop on this machine.
+     - **Linux `/proc` descendant fix:** upstream does not have it.
+     - **GPT visual-design guard:** more important now. Since 9.1.15, upstream sends visual production to `gpt-latest-astra` first. The fork now lets Astra only implement an owner-specified design or approved reference and sends open visual decisions to Opus or to you.
+     - **Legacy v8 migration extras (`settings.local.json`, `.opencode` bridge, OpenCode tier mapping):** still needed. `~/code/agentflow` and `~/code/political-talk-show` are still on v8 with `.claude/settings.local.json`, and `~/code/agentflow` has `.opencode/plugins/agentflow.js`. `contextboard` and `marketwise` are on v7. These can go once those projects are migrated.
+     - **`.env.local`/`.env.production` feature-worktree links:** upstream has nothing similar. Keep them if you use `agf new-feature` with env files.
+
+   - **Customizations that look unnecessary:**
+     - **Narrow-ignores sentence in `references/setup.md`:** v9 setup no longer writes ignore rules; it only checks them with `git check-ignore`. The sentence guards against a v8 behavior. It is harmless, but it can be removed.
+     - **Most of `references/t3.md`:** about 70% repeats instructions T3 Code already gives every session: no polling, PR linking, `html_preview`→`html_render`, `request_secret`, `schedule_task`, worktree isolation. The Agentflow-specific parts are the ones worth keeping:
+       - prefer host tools over `agf` runtimes for equivalent work;
+       - resolve `latest` selectors against `orchestrator_capabilities`;
+       - save delegate handles in recovery records;
+       - T3 worktrees are not managed `.wts/ft-*` checkouts.
+
+       Trimming it to about 6 lines would also reduce drift when T3 renames tools.
+
+   - **Unchanged:** upstream still passes `gpt-latest-*` literally in `scripts/feature-merge.js` (Q-003-2). Your config uses literal pins, so it still doesn't affect you.
+
+## Questions (batched — each with a suggested default)
+
+1. Q-005-1: Push the A-005 commit on `main` to `origin/main` (`xup60521/skills`)?
+
+   Suggested default: push after reviewing the commit; `CLAUDE.md` stays untracked.
+
+   - ans:
+
+2. Q-005-2: Trim the redundant customizations: shrink `references/t3.md` to its Agentflow-specific rules and remove the narrow-ignores sentence from `references/setup.md`?
+
+   Suggested default: yes, trim both. Keep the legacy-migration extras until your v7/v8 projects are migrated.
+
+   - ans:
+
+---
+
+# → Ask / A-006 (zup-swift-book)

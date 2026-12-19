@@ -1,6 +1,6 @@
 # Personal Agentflow fork
 
-Based on upstream **9.1.13**, commit [`d6f5788aeddaf91fc5623bc5e0e6c87f809a70b1`](https://github.com/agfnow/agentflow/commit/d6f5788aeddaf91fc5623bc5e0e6c87f809a70b1), integrated on 2026-11-23 (previous base 9.1.10, `39331e372c58ff36f6fce13b29897bb65beeddc8`). Maintained in `xup60521/skills` for personal use. The upstream [license](LICENSE) and unchanged [release history](CHANGELOG.md) are included.
+Based on upstream **9.2.5**, commit [`1e1baa14657e9358cf58c3503384a89574a3b642`](https://github.com/agfnow/agentflow/commit/1e1baa14657e9358cf58c3503384a89574a3b642), integrated on 2026-12-19 (previous base 9.1.13, `d6f5788aeddaf91fc5623bc5e0e6c87f809a70b1`). Maintained in `xup60521/skills` for personal use. The upstream [license](LICENSE) and unchanged [release history](CHANGELOG.md) are included.
 
 Install and update from this personal source:
 
@@ -21,6 +21,7 @@ Upstream release checks are comparison notices only. Never replace personal port
 | Claude machine-local old-hook discovery | Legacy migration inspects `settings.local.json` alongside shared Claude settings and Codex hooks |
 | Narrow ignores | Setup keeps shared `.claude/`, `.codex/` and skills trackable; no blanket host-directory ignores |
 | PowerShell, literal argv, UTF-8/CRLF, path and descendant checks | V9 equivalents retained; editors use the same literal command resolver |
+| GPT visual-design guard | `references/work.md` visual implementation route, `eli5.md`, `ux-prototype.md`, `design-sync.md` |
 | Linux as a tested platform | Real-terminal, merge/cleanup journey and `--open` tests run on Linux as well as macOS; zsh cases skip when zsh is absent. A descendant that `ps` lists but that has provably exited before its `/proc` read is absent, not uncertain (`scripts/looper-agent.js`) |
 
 OpenCode catalogs use literal strings such as `provider/model/variant`, split at the final slash; opt-in `latest` selectors apply only to Codex/Claude CLIs and fail closed on OpenCode. An explicit looper route is `{"kind":"cli","provider":"opencode","model-family":"my-catalog"}`. Variant `default` omits `--variant`; other safe provider variants pass literally. Unspecified tools, nested delegation and questions are denied; editing workers may edit/run commands, read-only reviewers may read/list/search, and task workers may read the installed skill directory (`external_directory`) to load SKILL.md. The final JSON text part is the attempt result; earlier narration and non-JSON transcript lines are ignored. A global OpenCode config with per-agent permissions may still apply. Tool permissions are not an OS sandbox. See [OpenCode CLI](https://opencode.ai/docs/cli/) and [permissions](https://opencode.ai/docs/permissions/). Fixture tests establish no live-provider or native Windows proof.
@@ -52,3 +53,7 @@ Three-way merge from 9.1.6: upstream's `deep-review` command and risk triage, th
 ## 9.1.13 integration
 
 Three-way merge from 9.1.10: upstream's `spec-out` and `go-hunt` (replacing `grill-me`), `ux-prototype`, `verification`, `design-sync`, `slide-guides`, configuration schema 14 (`save-evidence: on|off`), inline owner comment pickup, retained work files/drafts with `save-evidence: off`, English machine-facing prompts, and opt-in `latest` model selectors (`gpt-latest-*`, `claude-latest-*`) for Codex/Claude CLIs. All prior personal ports remain intact; `ux-prototype.md`, `slide-guides.md` and `design-sync.md` add the personal GPT visual-design guard and T3 HTML/browser routing notes, and `scripts/fork.test.js` covers OpenCode literal-pair bypass and fail-closed `latest` rejection.
+
+## 9.2.5 integration
+
+Three-way merge from 9.1.13: upstream's Markdown formatter (`scripts/format_report.js`, `pretty-print` switch, configuration schema 15), `full-explore`, Astra-first visual production routing, configurable looper worker timeout (`looper-limits.worker-timeout-minutes`), protected-branch approval, task-scoped `auto-commit`/`auto-push`, and removal of `slide-guides` (its personal guard went with it). Five files conflicted (`SKILL.md`, `package.json`, `design-sync.md`, `looper.md`, `looper-agent.js`); each keeps upstream's change plus the personal port. OpenCode workers now use the configurable timeout instead of the fixed 20 minutes. The visual route sends open visual decisions to the Opus pair, never to a GPT worker. `package.json` keeps a `scripts/*.test.js` glob so the personal tests run with upstream's. `npm test` passes on Linux (macOS Trash cases skip).

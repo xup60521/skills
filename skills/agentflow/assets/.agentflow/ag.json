@@ -1,5 +1,5 @@
 {
-  "schema-version": 14,
+  "schema-version": 15,
   "default-editor": "vscode",
   "next_update_date": null,
   "switches": {
@@ -7,6 +7,7 @@
     "auto-commit": "on",
     "auto-push": "on",
     "gate-design": "off",
+    "gate-risk": "off",
     "gate-tracker": "off",
     "inline-reply": "off",
     "omit-asker": "on",
@@ -14,6 +15,7 @@
     "omit-wip": "on",
     "plan-mode": "optional",
     "plan-order": "external",
+    "pretty-print": "on",
     "review-order": "external",
     "save-evidence": "off",
     "saving-mode": "off",
@@ -86,6 +88,7 @@
   },
   "looper-limits": {
     "max-workers": 3,
-    "max-repairs": 2
+    "max-repairs": 2,
+    "worker-timeout-minutes": 20
   }
 }
