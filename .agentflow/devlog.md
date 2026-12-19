@@ -8,11 +8,11 @@ Checkout: /home/zup/code/skills
 
 Branch: main
 
-Current: A-006 awaiting next request; A-005 committed locally, push pending owner answer (Q-005-1).
+Current: A-007 awaiting next request; A-005 and A-006 completed and pushed to `origin/main`.
 
-Proven: personal Agentflow fork synced to upstream v9.2.5 (`1e1baa1`) with all personal ports kept; full suite on Linux 418 tests, 408 pass, 0 fail, 10 skips; independent Opus review found no correctness problems. Project config migrated to schema 15.
+Proven: personal Agentflow fork synced to upstream v9.2.5 (`1e1baa1`) with all needed personal ports kept; redundant T3 guidance and narrow-ignores rule trimmed; full suite on Linux 418 tests, 408 pass, 0 fail, 10 skips; `main` pushed to `origin/main` (`xup60521/skills`).
 
-Next: answer Q-005-1 (push) and Q-005-2 (trim redundant customizations).
+Next: awaiting next request.
 
 Archived eras: none.
 ---
@@ -306,3 +306,28 @@ Archived eras: none.
 ---
 
 # → Ask / A-006 (zup-swift-book)
+
++ both yes
+
+## [RUN-001] Event — 2026-12-19 18:52:00 +0800 (A-006)
+
+- Owner answered yes to `Q-005-1` (push) and `Q-005-2` (trim).
+- Trimmed `skills/agentflow/references/t3.md` to its Agentflow-specific rules (`latest` resolution, handle recovery, `3ways` identities, host-tool preference, unmanaged T3 worktrees, queue retention), keeping the `#host-capabilities-before-custom-runtimes` anchor used by other references. Removed the narrow-ignores sentence from `references/setup.md` and updated `FORK.md`.
+
+# → Reply / A-006
+
+* _2026-12-19 18:52:00 +0800_
+
+1. "both yes"
+
+   - Trimmed `t3.md` from 28 to 18 lines; all links into it still resolve. Removed the narrow-ignores rule from `setup.md` and the retained-behavior table in [FORK.md](../skills/agentflow/FORK.md). Legacy-migration extras stay until your v7/v8 projects are migrated. Handled `Q-005-2`.
+
+   - Committed and pushed `main` to `origin/main` (`xup60521/skills`); `CLAUDE.md` stays untracked. Nothing was sent to `agfnow/agentflow`. Handled `Q-005-1`.
+
+## Questions (batched — each with a suggested default)
+
+- None.
+
+---
+
+# → Ask / A-007 (zup-swift-book)

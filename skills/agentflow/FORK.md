@@ -14,12 +14,11 @@ Upstream release checks are comparison notices only. Never replace personal port
 
 | Behavior | V9 location |
 | --- | --- |
-| T3 exact catalog selection, fresh briefs, handles, cancellation and resumed reviews | [T3 native work](references/t3.md), loaded by review rules |
+| T3 `latest` selector resolution, handle recovery and host-tool preference | [T3 native work](references/t3.md), loaded by review rules; general T3 tool usage comes from the host's own instructions |
 | OpenCode provider/model, optional variant and attempt-bound results | `scripts/looper.js`, `scripts/looper-agent.js` |
 | Nested `.env.local` and `.env.production` feature-worktree links | `scripts/feature.js`; existing targets preserved, Windows hard-link fallback, exact local ignores |
 | Linux/Windows recoverable feature and looper cleanup | `scripts/recovery-bin.js`; same-volume moves, original-path metadata and identity checks; no permanent-delete fallback |
 | Claude machine-local old-hook discovery | Legacy migration inspects `settings.local.json` alongside shared Claude settings and Codex hooks |
-| Narrow ignores | Setup keeps shared `.claude/`, `.codex/` and skills trackable; no blanket host-directory ignores |
 | PowerShell, literal argv, UTF-8/CRLF, path and descendant checks | V9 equivalents retained; editors use the same literal command resolver |
 | GPT visual-design guard | `references/work.md` visual implementation route, `eli5.md`, `ux-prototype.md`, `design-sync.md` |
 | Linux as a tested platform | Real-terminal, merge/cleanup journey and `--open` tests run on Linux as well as macOS; zsh cases skip when zsh is absent. A descendant that `ps` lists but that has provably exited before its `/proc` read is absent, not uncertain (`scripts/looper-agent.js`) |
@@ -57,3 +56,5 @@ Three-way merge from 9.1.10: upstream's `spec-out` and `go-hunt` (replacing `gri
 ## 9.2.5 integration
 
 Three-way merge from 9.1.13: upstream's Markdown formatter (`scripts/format_report.js`, `pretty-print` switch, configuration schema 15), `full-explore`, Astra-first visual production routing, configurable looper worker timeout (`looper-limits.worker-timeout-minutes`), protected-branch approval, task-scoped `auto-commit`/`auto-push`, and removal of `slide-guides` (its personal guard went with it). Five files conflicted (`SKILL.md`, `package.json`, `design-sync.md`, `looper.md`, `looper-agent.js`); each keeps upstream's change plus the personal port. OpenCode workers now use the configurable timeout instead of the fixed 20 minutes. The visual route sends open visual decisions to the Opus pair, never to a GPT worker. `package.json` keeps a `scripts/*.test.js` glob so the personal tests run with upstream's. `npm test` passes on Linux (macOS Trash cases skip).
+
+After integration (A-006), `references/t3.md` was trimmed to its Agentflow-specific rules, since T3 Code supplies general tool guidance in every session, and the narrow-ignores sentence was removed from `references/setup.md` because v9 setup writes no ignore rules.
